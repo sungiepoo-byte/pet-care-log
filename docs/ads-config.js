@@ -1,9 +1,10 @@
 // Google AdMob Configuration (멍냥이 돌봄수첩 / Pet Care Log)
-// Uses Google's OFFICIAL TEST IDs until you replace them with real production IDs.
+// Real production AdMob IDs configured for WOD Maker Studio
 window.PET_ADMOB_CONFIG = {
-  isTesting: true,
-  bannerAdId: 'ca-app-pub-3940256099942544/6300978111',       // Test Banner
-  interstitialAdId: 'ca-app-pub-3940256099942544/1033173712', // Test Interstitial
+  isTesting: false,
+  appId: 'ca-app-pub-9335705370466183~6763198248',
+  bannerAdId: 'ca-app-pub-9335705370466183/9886330238',       // pet-care-banner
+  interstitialAdId: 'ca-app-pub-9335705370466183/9583077908', // pet-care-interstitial
   interstitialEveryNSaves: 4, // Max 1 interstitial every 4 vet log saves (never interrupts breathing timer or meds)
 };
 
