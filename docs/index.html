@@ -1231,8 +1231,17 @@
   function renderCond() {
     const date = selectedDate;
     const cond = getCond(activePet, date);
+    const COND_HINTS = {
+      appetite: '예: 사료를 절반만 남김 / 간식만 먹음',
+      water: '예: 평소보다 적게 마심 / 물 많이 찾음',
+      toilet: '예: 묽은 변 1회 / 소변 색 진함',
+      energy: '예: 오전 내내 누워만 있음 / 걷기 싫어함'
+    };
     const grid = document.getElementById('condGrid');
-    grid.innerHTML = COND_ITEMS.map(item => `
+    grid.innerHTML = COND_ITEMS.map(item => {
+      const isBad = cond[item.key] === 'bad';
+      const memoVal = (cond[item.key + '_memo'] || '').replace(/"/g, '&quot;');
+      return `
       <div class="cond-box">
         <div class="cond-lbl">${item.label}</div>
         <div class="pill-row">
@@ -1240,8 +1249,13 @@
             <button type="button" class="pill ${lvl} ${cond[item.key] === lvl ? 'on' : ''}" data-ck="${item.key}" data-cv="${lvl}">${COND_LABELS[lvl]}</button>
           `).join('')}
         </div>
-      </div>
-    `).join('');
+        ${isBad ? `
+          <input type="text" class="input" data-cm="${item.key}" value="${memoVal}"
+            placeholder="${COND_HINTS[item.key] || '주의인 이유를 간단히 적어 주세요'}"
+            style="margin-top:8px;min-height:40px;font-size:13.5px;border-color:#E5B1A9;background:#FFF9F8;">
+        ` : ''}
+      </div>`;
+    }).join('');
 
     grid.querySelectorAll('.pill').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1249,6 +1263,21 @@
         cur[btn.dataset.ck] = btn.dataset.cv;
         lsSet(`dog_cond_${date}_${activePet}`, cur);
         renderCond();
+        renderSummary();
+        if (btn.dataset.cv === 'bad') {
+          const inp = grid.querySelector(`[data-cm="${btn.dataset.ck}"]`);
+          if (inp) inp.focus();
+        }
+      });
+    });
+
+    grid.querySelectorAll('[data-cm]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const cur = getCond(activePet, date);
+        cur[inp.dataset.cm + '_memo'] = inp.value;
+        lsSet(`dog_cond_${date}_${activePet}`, cur);
+        const badge = document.getElementById('condSavedBadge');
+        if (badge) badge.textContent = '저장됨 ✓';
         renderSummary();
       });
     });
@@ -1439,7 +1468,11 @@
     let out = `[${pet.name} (${pet.age}살) 건강 요약 · ${date}]\n`;
     out += `• 오늘 복약/케어: ${meds.filter(m => medStateOf(checks, m).done).length}/${meds.length} 완료\n`;
     meds.forEach(m => { const st = medStateOf(checks, m); out += `  - ${m.name}: ${st.isCount ? st.count + '/' + st.goal + '회' : (st.done ? '완료' : '미완료')}\n`; });
-    out += `• 컨디션: ` + COND_ITEMS.map(i => `${i.label} ${COND_LABELS[cond[i.key]] || '-'}`).join(' / ') + `\n`;
+    out += `• 컨디션: ` + COND_ITEMS.map(i => {
+      const lbl = COND_LABELS[cond[i.key]] || '-';
+      const memo = cond[i.key] === 'bad' && cond[i.key + '_memo'] ? `(${cond[i.key + '_memo'].trim()})` : '';
+      return `${i.label} ${lbl}${memo}`;
+    }).join(' / ') + `\n`;
     if (notes.length) {
       out += `\n[최근 증상 · 메모]\n`;
       notes.forEach(n => { out += `- ${n.date} ${n.time} [${TYPE_LABELS[n.type] || n.type}] ${n.tag ? n.tag + ' - ' : ''}${n.body}\n`; });
