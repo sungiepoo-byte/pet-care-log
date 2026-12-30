@@ -1764,6 +1764,7 @@
           <button type="button" data-kcl-idx="${i}" style="text-align:left;padding:10px 12px;border:1px solid #C9D8CF;border-radius:10px;background:#F4F9F6;cursor:pointer;">
             <div style="font-size:14px;font-weight:800;color:var(--ink);">📍 ${r.name}</div>
             <div style="font-size:12px;color:var(--muted);margin-top:2px;">${r.address || ''}</div>
+            ${r.hoursSummary ? `<div style="font-size:11.5px;color:#6E5A3E;margin-top:2px;">🕒 ${r.hoursSummary}</div>` : ''}
             ${r.phone ? `<div style="font-size:12px;color:var(--sage-dark);font-weight:700;margin-top:2px;">📞 ${r.phone}</div>` : `<div style="font-size:11.5px;color:#9A7B4F;margin-top:2px;">전화번호 미등록</div>`}
           </button>`).join('');
         clinicSearchResultsEl.querySelectorAll('[data-kcl-idx]').forEach(btn => {
@@ -1771,9 +1772,11 @@
             const r = kRows[Number(btn.dataset.kclIdx)];
             newClinicNameEl.value = r.name || q;
             if (r.phone) document.getElementById('newClinicPhone').value = r.phone;
-            document.getElementById('newClinicNote').value = r.address || '';
+            const noteParts = [r.address || '', r.hoursSummary || ''].filter(Boolean);
+            const addrEl = document.getElementById('newClinicAddr');
+            if (addrEl) addrEl.value = noteParts.join(' · ');
             clinicSearchResultsEl.innerHTML = '';
-            toast(r.phone ? `"${r.name}" 이름·주소·번호 자동 입력!` : `"${r.name}" 이름·주소 자동 입력!`);
+            toast(r.hoursSummary ? `"${r.name}" 주소·번호·진료시간·휴무 자동 입력!` : (r.phone ? `"${r.name}" 이름·주소·번호 자동 입력!` : `"${r.name}" 이름·주소 자동 입력!`));
           });
         });
         return;
@@ -1810,7 +1813,8 @@
           const phone = (r.extratags && (r.extratags.phone || r.extratags['contact:phone'])) || '';
           newClinicNameEl.value = title;
           if (phone) document.getElementById('newClinicPhone').value = phone.replace(/^\+82\s?/, '0');
-          document.getElementById('newClinicNote').value = addr;
+          const addrEl = document.getElementById('newClinicAddr');
+          if (addrEl) addrEl.value = addr;
           clinicSearchResultsEl.innerHTML = '';
           toast(phone ? `"${title}" 이름·전화·주소를 자동 입력했어요!` : `"${title}" 이름·주소를 입력했어요! 전화번호만 채워 주세요.`);
         });
