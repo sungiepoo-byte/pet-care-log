@@ -863,8 +863,10 @@
     <div id="clinicSearchResults" style="margin-top:8px;display:flex;flex-direction:column;gap:6px;max-height:180px;overflow-y:auto;"></div>
     <label class="field-lbl">전화번호</label>
     <input type="tel" class="input" id="newClinicPhone" placeholder="031-000-0000">
-    <label class="field-lbl">주소 · 진료시간 메모</label>
-    <input type="text" class="input" id="newClinicAddr" placeholder="예: 수요일 휴진 / 점심 13~14시">
+    <label class="field-lbl">주소</label>
+    <input type="text" class="input" id="newClinicAddr" placeholder="예: 경기 용인시 수지구 광교중앙로 310">
+    <label class="field-lbl">진료시간 · 휴게 · 휴무</label>
+    <input type="text" class="input" id="newClinicHours" placeholder="예: 10:00~20:00 · 휴게 13:00~14:00 · 휴무 수요일">
     <div class="sheet-actions">
       <button type="button" class="btn-ghost" data-close="clinicModal" style="flex:1;min-height:46px;">취소</button>
       <button type="button" class="btn-primary" id="saveClinicBtn" style="flex:1;">추가하기</button>
@@ -1464,7 +1466,7 @@
       <div class="clinic-card">
         <div style="min-width:0;">
           <div class="clinic-name">${c.name}</div>
-          <div class="clinic-addr">${c.addr ? c.addr + '<br>' : ''}<span style="user-select:text;-webkit-user-select:text;font-weight:700;color:var(--sage);">${c.phone || ''}</span></div>
+          <div class="clinic-addr">${c.addr ? c.addr + '<br>' : ''}${c.hours ? `<span style="color:#6E5A3E;display:inline-block;margin-top:2px;">🕒 ${c.hours}</span><br>` : ''}<span style="user-select:text;-webkit-user-select:text;font-weight:700;color:var(--sage);">${c.phone || ''}</span></div>
         </div>
         <button type="button" class="del-x" data-del-clinic="${c.id}" title="삭제">×</button>
       </div>
@@ -1772,9 +1774,10 @@
             const r = kRows[Number(btn.dataset.kclIdx)];
             newClinicNameEl.value = r.name || q;
             if (r.phone) document.getElementById('newClinicPhone').value = r.phone;
-            const noteParts = [r.address || '', r.hoursSummary || ''].filter(Boolean);
             const addrEl = document.getElementById('newClinicAddr');
-            if (addrEl) addrEl.value = noteParts.join(' · ');
+            if (addrEl) addrEl.value = r.address || '';
+            const hrsEl = document.getElementById('newClinicHours');
+            if (hrsEl) hrsEl.value = r.hoursSummary || '';
             clinicSearchResultsEl.innerHTML = '';
             toast(r.hoursSummary ? `"${r.name}" 주소·번호·진료시간·휴무 자동 입력!` : (r.phone ? `"${r.name}" 이름·주소·번호 자동 입력!` : `"${r.name}" 이름·주소 자동 입력!`));
           });
@@ -1815,6 +1818,8 @@
           if (phone) document.getElementById('newClinicPhone').value = phone.replace(/^\+82\s?/, '0');
           const addrEl = document.getElementById('newClinicAddr');
           if (addrEl) addrEl.value = addr;
+          const hrsEl = document.getElementById('newClinicHours');
+          if (hrsEl) hrsEl.value = '';
           clinicSearchResultsEl.innerHTML = '';
           toast(phone ? `"${title}" 이름·전화·주소를 자동 입력했어요!` : `"${title}" 이름·주소를 입력했어요! 전화번호만 채워 주세요.`);
         });
@@ -1831,13 +1836,21 @@
     const phone = document.getElementById('newClinicPhone').value.trim();
     if (!name || !phone) return;
     const clinics = getClinics();
-    clinics.push({ id: 'cl_' + Date.now(), name, phone, addr: document.getElementById('newClinicAddr').value.trim() });
+    clinics.push({
+      id: 'cl_' + Date.now(),
+      name,
+      phone,
+      addr: document.getElementById('newClinicAddr').value.trim(),
+      hours: (document.getElementById('newClinicHours')?.value || '').trim()
+    });
     lsSet('dog_clinics', clinics);
     document.getElementById('newClinicName').value = '';
     document.getElementById('newClinicPhone').value = '';
     document.getElementById('newClinicAddr').value = '';
+    if (document.getElementById('newClinicHours')) document.getElementById('newClinicHours').value = '';
     closeModal('clinicModal');
     renderClinics();
+    syncClinicSelects();
     toast('병원을 추가했어요');
   });
 
