@@ -1156,7 +1156,7 @@
         if (!medsNow.length) {
           ps.textContent = '오늘 컨디션과 돌봄 메모를 기록해 보세요';
         } else {
-          const chks = getChecks(activePet, date);
+          const chks = getChecks(activePet, selectedDate);
           const doneN = medsNow.filter(m => {
             const target = Number(m.target || m.goal || 1);
             const v = chks[m.id];
@@ -2392,7 +2392,7 @@
       if (mBtn) {
         mBtn.addEventListener('click', () => {
           const notes = getNotes();
-          notes.unshift({ id: 'n_' + Date.now(), pet: activePet, date: date, text: memoText });
+          notes.unshift({ id: 'n_' + Date.now(), pet: activePet, date: selectedDate, text: memoText });
           lsSet('dog_notes', notes);
           if (typeof renderTodayNotes === 'function') renderTodayNotes();
           if (typeof renderSummary === 'function') renderSummary();
