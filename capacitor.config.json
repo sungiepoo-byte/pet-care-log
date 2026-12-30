@@ -1,0 +1,6 @@
+{
+  "appId": "com.wodmakerstudio.petcarelog",
+  "appName": "멍냥이 돌봄수첩",
+  "webDir": "docs",
+  "bundledWebRuntime": false
+}

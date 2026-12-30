@@ -1,0 +1,20 @@
+{
+  "name": "멍냥이 돌봄수첩 · 강아지·고양이 케어",
+  "short_name": "멍냥이 수첩",
+  "start_url": "./?source=pwa",
+  "display": "standalone",
+  "background_color": "#FBF7F0",
+  "theme_color": "#2C5A46",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

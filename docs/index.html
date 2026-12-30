@@ -1,0 +1,2052 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>멍냥이 돌봄수첩 · 강아지·고양이 케어</title>
+<style>
+  :root {
+    --bg: #FBF7F0;
+    --paper: #FFFFFF;
+    --paper-soft: #F3EDE2;
+    --line: #E5DBCB;
+    --text: #2B241D;
+    --muted: #706558;
+    --sage: #2C5A46;
+    --sage-soft: #E5EFEA;
+    --amber: #C87D2F;
+    --amber-soft: #FBF0E2;
+    --rose: #C24B3B;
+    --rose-soft: #FCECE9;
+    --radius: 18px;
+    --shadow: 0 2px 10px rgba(43, 36, 29, 0.05);
+    --font-sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    min-height: 100%;
+    overflow-x: hidden;
+  }
+  body {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+  .wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 16px 16px 24px;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(251, 247, 240, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+    padding: 12px 16px 10px;
+  }
+  .head-inner {
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .brand {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--sage);
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+  .date-pill {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--paper-soft);
+    padding: 6px 11px;
+    border-radius: 999px;
+  }
+  .pet-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    min-width: 0;
+  }
+  .pet-chip {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1.5px solid var(--line);
+    background: var(--paper);
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform .1s ease, background .15s ease;
+  }
+  .pet-chip:active { transform: scale(0.96); }
+  .pet-chip.active {
+    background: var(--sage);
+    border-color: var(--sage);
+    color: #FFFFFF;
+  }
+  .pet-chip .age {
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0.85;
+  }
+  .pet-add {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1.5px dashed var(--line);
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+  .sub-note {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0 0 12px;
+    line-height: 1.45;
+  }
+
+  /* Buttons */
+  .btn-ghost {
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--paper-soft);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-primary {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 16px;
+    border-radius: 14px;
+    border: none;
+    background: var(--sage);
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-amber {
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: none;
+    background: var(--amber);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .btn-danger {
+    min-height: 34px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 1px solid #F1C9C3;
+    background: var(--rose-soft);
+    color: var(--rose);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Med checklist */
+  .progress-bar {
+    height: 10px;
+    background: var(--paper-soft);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--sage);
+    border-radius: 999px;
+    transition: width .25s ease;
+  }
+  .med-list { display: flex; flex-direction: column; gap: 8px; }
+  .med-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1.5px solid var(--line);
+    background: var(--paper);
+    cursor: pointer;
+    min-height: 54px;
+  }
+  .med-item.done {
+    background: var(--sage-soft);
+    border-color: #B6D3C6;
+  }
+  .med-check {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    border: 2px solid #B9AE9E;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 900; color: #FFFFFF;
+    flex: 0 0 auto;
+  }
+  .med-item.done .med-check {
+    background: var(--sage);
+    border-color: var(--sage);
+  }
+  .med-info { flex: 1; min-width: 0; }
+  .med-name {
+    font-size: 15px; font-weight: 700;
+    word-break: keep-all;
+  }
+  .med-item.done .med-name { text-decoration: line-through; color: var(--muted); }
+  .med-meta { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+  /* Quick Condition Matrix */
+  .cond-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 520px) {
+    .cond-grid { grid-template-columns: 1fr 1fr; }
+  }
+  .cond-box {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px;
+  }
+  .cond-lbl { font-size: 14px; font-weight: 800; margin-bottom: 8px; }
+  .pill-row { display: flex; gap: 6px; }
+  .pill {
+    flex: 1;
+    min-height: 40px;
+    border-radius: 10px;
+    border: 1.5px solid var(--line);
+    background: var(--paper);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .pill.good.on { background: var(--sage); border-color: var(--sage); color: #fff; }
+  .pill.mid.on  { background: var(--amber); border-color: var(--amber); color: #fff; }
+  .pill.bad.on  { background: var(--rose); border-color: var(--rose); color: #fff; }
+
+  /* SRR Breathing Counter */
+  .srr-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .srr-tap {
+    flex: 1;
+    min-height: 82px;
+    padding: 10px 12px;
+    border-radius: 16px;
+    border: 2px solid var(--sage);
+    background: var(--sage-soft);
+    color: var(--sage);
+    font-size: 16.5px;
+    font-weight: 800;
+    line-height: 1.32;
+    word-break: keep-all;
+    white-space: pre-line;
+    cursor: pointer;
+  }
+  .srr-tap:active { transform: scale(0.97); }
+  .srr-stat {
+    min-width: 112px;
+    text-align: center;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 10px 8px;
+  }
+  .srr-num { font-size: 26px; font-weight: 900; color: var(--sage); line-height: 1.1; }
+  .srr-num.warn { color: var(--rose); }
+  .srr-lbl { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+
+  /* Inputs */
+  .field-lbl { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin: 10px 0 6px; }
+  .input, select, textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1.5px solid var(--line);
+    background: var(--bg);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14.5px;
+  }
+  textarea { min-height: 76px; resize: vertical; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  /* Logs */
+  .entry {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 14px;
+    background: var(--bg);
+    margin-bottom: 8px;
+  }
+  .entry-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--amber-soft);
+    color: var(--amber);
+  }
+  .badge.sage { background: var(--sage-soft); color: var(--sage); }
+  .badge.rose { background: var(--rose-soft); color: var(--rose); }
+  .entry-date { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+  .entry-body { font-size: 14.5px; line-height: 1.5; white-space: pre-wrap; }
+
+  .clinic-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    background: var(--bg);
+    margin-bottom: 8px;
+  }
+  .clinic-name { font-size: 15.5px; font-weight: 800; }
+  .clinic-addr { font-size: 12.5px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+  .call-btn {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--sage);
+    color: #FFFFFF;
+    font-size: 13.5px;
+    font-weight: 800;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .stat-tile {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 8px;
+    text-align: center;
+  }
+  .stat-val { font-size: 20px; font-weight: 900; color: var(--sage); }
+  .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; font-weight: 600; }
+
+  /* Tabs */
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+  nav.bottom-nav {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 30;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--line);
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+  }
+  .nav-inner {
+    max-width: 680px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .nav-btn {
+    min-height: 50px;
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  }
+  .nav-btn.active {
+    background: var(--sage-soft);
+    color: var(--sage);
+  }
+  .nav-ico { font-size: 18px; line-height: 1; }
+
+  /* Modal sheet */
+  .backdrop {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(43, 36, 29, 0.45);
+    z-index: 50;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  }
+  .backdrop.show { display: flex; }
+  .sheet {
+    width: 100%; max-width: 520px;
+    background: var(--paper);
+    border-radius: 22px;
+    padding: 20px;
+    max-height: 86vh;
+    overflow-y: auto;
+  }
+  .sheet h3 { margin: 0 0 8px; font-size: 18px; font-weight: 800; }
+  .sheet-actions { display: flex; gap: 8px; margin-top: 14px; }
+  .toast {
+    position: fixed;
+    left: 50%; bottom: calc(86px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    background: var(--text); color: #fff;
+    padding: 10px 16px; border-radius: 999px;
+    font-size: 13.5px; font-weight: 700;
+    opacity: 0; pointer-events: none;
+    transition: opacity .2s ease;
+    z-index: 60;
+  }
+  .toast.show { opacity: 1; }
+  .empty { text-align: center; color: var(--muted); font-size: 14px; padding: 18px 8px; }
+
+  .filter-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; min-width: 0; }
+  .f-chip { flex: 0 0 auto; min-height: 36px; padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--paper); color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer; }
+  .f-chip.on { background: var(--sage); border-color: var(--sage); color: #fff; }
+  .rec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .rec-card { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--bg); cursor: pointer; display: flex; flex-direction: column; }
+  .rec-thumb { width: 100%; height: 120px; object-fit: cover; background: #1B1E23; display: flex; align-items: center; justify-content: center; color: #FFFFFF; font-size: 13px; font-weight: 700; }
+  .rec-info { padding: 9px 10px; }
+  .rec-title { font-size: 13.5px; font-weight: 800; line-height: 1.3; margin-bottom: 3px; word-break: keep-all; }
+  .rec-meta { font-size: 11.5px; color: var(--muted); }
+  .lightbox { display: none; position: fixed; inset: 0; background: rgba(10, 12, 15, 0.94); z-index: 80; flex-direction: column; padding: 16px; color: #fff; }
+  .lightbox.show { display: flex; }
+  .lb-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .lb-body { flex: 1; display: flex; align-items: center; justify-content: center; overflow: auto; min-height: 0; }
+  .lb-body img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; }
+  .lb-actions { display: flex; gap: 8px; margin-top: 12px; padding-bottom: env(safe-area-inset-bottom); }
+
+  .ana-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .ana-row { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 9px 10px; display: flex; flex-direction: column; gap: 4px; }
+  .ana-row label { font-size: 12px; font-weight: 800; color: var(--muted); }
+  .ana-row input { min-height: 36px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: #fff; font-size: 14px; font-weight: 700; width: 100%; }
+  .ana-result { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .ana-item { padding: 10px 12px; border-radius: 12px; font-size: 13.5px; line-height: 1.45; font-weight: 600; border: 1px solid var(--line); background: var(--sage-soft); color: var(--sage); }
+  .ana-item.warn { background: var(--amber-soft); color: #8A4F11; border-color: #EBC899; }
+  .ana-item.high { background: var(--rose-soft); color: var(--rose); border-color: #EBB8B0; }
+  .link-btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; padding: 10px 14px; border-radius: 12px; background: #03C75A; color: #FFFFFF; font-size: 14px; font-weight: 800; text-decoration: none; margin-top: 8px; }
+  .link-btn.ai { background: var(--amber); margin-top: 8px; }
+  .stock-pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; background: var(--amber-soft); color: #8A4F11; margin-left: 4px; }
+  .stock-pill.low { background: var(--rose-soft); color: var(--rose); }
+
+  .med-ctrl { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+  .cnt-box { display: inline-flex; align-items: center; gap: 4px; background: var(--paper-soft); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
+  .cnt-btn { width: 34px; height: 34px; border-radius: 8px; border: none; background: var(--paper); color: var(--sage); font-size: 18px; font-weight: 900; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+  .cnt-btn:active { transform: scale(0.92); }
+  .cnt-val { min-width: 44px; text-align: center; font-size: 13px; font-weight: 800; color: var(--text); }
+  .done-btn { min-height: 38px; padding: 6px 12px; border-radius: 10px; border: 1.5px solid var(--sage); background: var(--paper); color: var(--sage); font-size: 13px; font-weight: 800; cursor: pointer; }
+  .done-btn.on { background: var(--sage); color: #fff; }
+  .del-x { width: 28px; height: 28px; border-radius: 8px; border: none; background: transparent; color: #A69B8E; font-size: 16px; font-weight: 700; cursor: pointer; }
+
+  .pet-avatar-sm { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 1.5px solid rgba(255,255,255,0.8); flex: 0 0 auto; background: var(--paper-soft); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; }
+  .pet-banner { display: flex; align-items: center; gap: 14px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px; box-shadow: var(--shadow); }
+  .pet-photo-btn { width: 64px; height: 64px; border-radius: 50%; border: 2px dashed var(--sage); background: var(--sage-soft); color: var(--sage); padding: 0; overflow: hidden; flex: 0 0 auto; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; line-height: 1.2; position: relative; }
+  .pet-photo-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pet-banner-info { flex: 1; min-width: 0; }
+  .pet-banner-name { font-size: 18px; font-weight: 800; color: var(--text); }
+  .pet-banner-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+  .toast.with-undo { display: flex; align-items: center; gap: 12px; pointer-events: auto; max-width: 92vw; }
+  .undo-btn { border: none; background: var(--amber); color: #fff; font-size: 13px; font-weight: 800; padding: 6px 11px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+  .edit-ico { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper-soft); color: var(--sage); font-size: 13px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+
+  .date-nav { display: inline-flex; align-items: center; gap: 4px; background: var(--paper-soft); border: 1px solid var(--line); border-radius: 999px; padding: 3px 6px; }
+  .dn-btn { width: 28px; height: 28px; border-radius: 50%; border: none; background: var(--paper); color: var(--sage); font-size: 13px; font-weight: 900; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+  .dn-input { border: none; background: transparent; color: var(--text); font-family: inherit; font-size: 12px; font-weight: 800; width: 98px; text-align: center; min-height: 28px; padding: 0; }
+  .dn-today { border: none; background: var(--sage); color: #fff; font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 999px; cursor: pointer; display: none; }
+  .dn-today.show { display: inline-block; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-inner">
+    <div class="brand-row">
+      <div class="brand">멍냥이 돌봄수첩</div>
+      <div class="date-nav">
+        <button type="button" class="dn-btn" id="datePrevBtn" aria-label="이전 날짜">◀</button>
+        <input type="date" class="dn-input" id="datePicker">
+        <button type="button" class="dn-btn" id="dateNextBtn" aria-label="다음 날짜">▶</button>
+        <button type="button" class="dn-today" id="dateTodayBtn">오늘</button>
+      </div>
+    </div>
+    <div class="pet-strip" id="petStrip"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- TAB 1: TODAY CARE -->
+  <section class="tab-pane active" id="tab-today">
+    <div class="pet-banner">
+      <button type="button" class="pet-photo-btn" id="petPhotoBtn" aria-label="사진 추가/변경"></button>
+      <input type="file" id="petPhotoInput" accept="image/*" style="display:none;">
+      <div class="pet-banner-info">
+        <div class="pet-banner-name" id="petBannerName"></div>
+        <div class="pet-banner-sub" id="petBannerSub"></div>
+      </div>
+      <button type="button" class="btn-ghost" id="petPhotoEditBtn">사진 변경</button>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title" id="medTitle">오늘 약 · 케어 체크</h2>
+        <button type="button" class="btn-ghost" id="openAddMedBtn">+ 항목 추가</button>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="medProgress" style="width:0%"></div></div>
+      <div class="sub-note" id="medSummary"></div>
+      <div class="med-list" id="medList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">오늘 컨디션 한눈에</h2>
+        <span class="badge sage" id="condSavedBadge">자동 저장</span>
+      </div>
+      <div class="cond-grid" id="condGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">수면 중 호흡수 (SRR) 체크</h2>
+        <button type="button" class="btn-ghost" id="srrResetBtn">초기화</button>
+      </div>
+      <p class="sub-note">아이가 편히 잠든 상태에서 1분(60초) 동안 가슴이 오르내릴 때마다 눌러 주세요. (보통 분당 30회 미만 안정)</p>
+      <div class="srr-wrap">
+        <button type="button" class="srr-tap" id="srrTapBtn">60초 측정 시작</button>
+        <div class="srr-stat">
+          <div class="srr-num" id="srrBpm">--</div>
+          <div class="srr-lbl" id="srrCountLbl">0회 · 0초</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button type="button" class="btn-primary" id="srrSaveBtn" style="flex:1;">이 수치 기록하기</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">증상 · 기침 · 돌봄 메모</h2>
+      </div>
+      <div class="row-2" style="margin-bottom:8px;">
+        <select id="noteType">
+          <option value="symptom">증상/기침</option>
+          <option value="med">투약/수액 메모</option>
+          <option value="food">식사/음수</option>
+          <option value="mood">컨디션/산책</option>
+          <option value="etc">기타</option>
+        </select>
+        <input type="text" class="input" id="noteTag" placeholder="예: 새벽 기침 2회">
+      </div>
+      <textarea id="noteBody" placeholder="수첩에 적듯 편하게 기록해 두세요. 병원에 갈 때 그대로 보여줄 수 있어요."></textarea>
+      <button type="button" class="btn-primary" id="saveNoteBtn" style="margin-top:10px;">오늘 수첩에 적기</button>
+      <div id="todayNotesList" style="margin-top:12px;"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: VET & HOSPITAL -->
+  <section class="tab-pane" id="tab-vet">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">자주 가는 병원 바로 전화</h2>
+        <button type="button" class="btn-ghost" id="openAddClinicBtn">+ 병원 추가</button>
+      </div>
+      <div id="clinicList"></div>
+    </div>
+
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">검사자료 · 엑스레이 보관함</h2>
+        <button type="button" class="btn-amber" id="openAddRecBtn">+ 자료 저장</button>
+      </div>
+      <p class="sub-note">엑스레이·초음파·혈액검사·처방전을 한 번 넣어 두면 다른 병원 갈 때 바로 찾아서 크게 보여주고 보낼 수 있어요. (기기 내 안전 저장)</p>
+      <div class="filter-strip" id="recFilterStrip"></div>
+      <div class="rec-grid" id="recGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">검사 기록지 · 혈액수치 자동 분석</h2>
+      </div>
+      <p class="sub-note">검진 결과지 수치를 넣으면 노령견 기준(일반 성견 참고치)으로 주의 항목을 바로 알려 드려요. 정확한 진단은 반드시 담당 수의사와 상담하세요.</p>
+      <div class="ana-grid">
+        <div class="ana-row"><label>BUN (신장, mg/dL)</label><input type="number" step="0.1" id="labBun" placeholder="7 ~ 27"></div>
+        <div class="ana-row"><label>CREA (신장, mg/dL)</label><input type="number" step="0.01" id="labCrea" placeholder="0.5 ~ 1.8"></div>
+        <div class="ana-row"><label>SDMA (조기신장, µg/dL)</label><input type="number" step="0.1" id="labSdma" placeholder="0 ~ 14"></div>
+        <div class="ana-row"><label>ALT (간, U/L)</label><input type="number" step="1" id="labAlt" placeholder="10 ~ 125"></div>
+        <div class="ana-row"><label>ALP (간/담도, U/L)</label><input type="number" step="1" id="labAlp" placeholder="23 ~ 212"></div>
+        <div class="ana-row"><label>PCV/HCT (빈혈, %)</label><input type="number" step="0.1" id="labPcv" placeholder="37 ~ 55"></div>
+        <div class="ana-row"><label>ALB (알부민, g/dL)</label><input type="number" step="0.01" id="labAlb" placeholder="2.3 ~ 4.0"></div>
+        <div class="ana-row"><label>GLU (혈당, mg/dL)</label><input type="number" step="1" id="labGlu" placeholder="74 ~ 143"></div>
+      </div>
+      <button type="button" class="btn-primary" id="runLabAnaBtn" style="margin-top:10px;">수치 분석 & 주의사항 보기</button>
+      <a class="link-btn ai" href="prompt:멍냥이 돌봄수첩 검사 기록지(엑스레이·혈액검사) 사진 보낼게요. 주요 수치랑 주의해야 할 점 쉽게 분석해 주세요!">검사지 사진으로 AI 정밀 분석 요청</a>
+      <div class="ana-result" id="labAnaResult"></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">병원 진료 · 검사 · 체중 기록</h2>
+        <button type="button" class="btn-ghost" id="openAddVetLogBtn">+ 진료 기록</button>
+      </div>
+      <div id="vetLogsList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: SUMMARY & SHARE -->
+  <section class="tab-pane" id="tab-summary">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title" id="sumTitle">최근 7일 요약 리포트</h2>
+      </div>
+      <div class="summary-grid" id="summaryStats"></div>
+      <p class="sub-note">병원 진료 보실 때 화면을 그대로 보여주시거나, 아래 버튼으로 텍스트를 복사해 병원 톡톡·가족에게 바로 보내세요.</p>
+      <pre id="reportPreview" style="white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font-family:inherit;font-size:13.5px;line-height:1.5;color:var(--text);user-select:text;-webkit-user-select:text;margin:0 0 10px;"></pre>
+      <p class="sub-note" style="margin:0;">위 요약 상자를 길게 눌러 전체 선택 → 복사해서 병원 톡톡이나 가족에게 그대로 보내세요!</p>
+    </div>
+
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">병원비 · 약값 가계부</h2>
+        <button type="button" class="btn-ghost" id="openAddCostBtn">+ 비용만 추가</button>
+      </div>
+      <div class="summary-grid" id="costStats"></div>
+      <a class="link-btn ai" href="prompt:멍냥이 돌봄수첩 병원 결제 영수증/진료비 내역서 사진 보낼게요. 날짜·병원·구분·금액 읽어서 돌봄수첩 가계부에 자동 등록해 주세요!" style="margin:0 0 10px;">영수증 · 진료비 내역서 사진으로 자동 등록</a>
+      <div id="costList"></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">전체 기록 타임라인</h2>
+      </div>
+      <div id="allTimeline"></div>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <div class="nav-inner">
+    <button type="button" class="nav-btn active" data-tab="today"><span class="nav-ico">💊</span><span>오늘 케어</span></button>
+    <button type="button" class="nav-btn" data-tab="vet"><span class="nav-ico">🏥</span><span>병원·진료</span></button>
+    <button type="button" class="nav-btn" data-tab="summary"><span class="nav-ico">📋</span><span>수첩 요약</span></button>
+  </div>
+</nav>
+
+<!-- ADD PET MODAL -->
+<div class="backdrop" id="petModal">
+  <div class="sheet">
+    <h3>반려견 추가</h3>
+    <label class="field-lbl">이름</label>
+    <input type="text" class="input" id="newPetName" placeholder="예: 해피">
+    <label class="field-lbl">나이 (살)</label>
+    <input type="number" class="input" id="newPetAge" placeholder="14">
+    <label class="field-lbl">참고 메모 (질환 등)</label>
+    <input type="text" class="input" id="newPetNote" placeholder="예: 심장약 하루 2회">
+    <div class="sheet-actions">
+      <button type="button" class="btn-ghost" data-close="petModal" style="flex:1;min-height:46px;">취소</button>
+      <button type="button" class="btn-primary" id="savePetBtn" style="flex:1;">추가하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD MED MODAL -->
+<div class="backdrop" id="medModal">
+  <div class="sheet">
+    <h3>약 · 케어 항목 추가</h3>
+    <label class="field-lbl">항목 이름</label>
+    <input type="text" class="input" id="newMedName" placeholder="예: 아침 신장약 / 피하수액 150ml">
+    <div class="row-2">
+      <div>
+        <label class="field-lbl">시간 / 주기</label>
+        <input type="text" class="input" id="newMedTime" placeholder="예: 아침 08:00">
+      </div>
+      <div>
+        <label class="field-lbl">종류</label>
+        <select id="newMedKind">
+          <option value="약">복용약</option>
+          <option value="수액">피하수액/주사</option>
+          <option value="영양제">영양제</option>
+          <option value="재활">재활/운동</option>
+        </select>
+      </div>
+    </div>
+    <div class="row-2">
+      <div>
+        <label class="field-lbl">용량 / 횟수</label>
+        <input type="text" class="input" id="newMedDose" placeholder="예: 1정 / 150ml">
+      </div>
+      <div>
+        <label class="field-lbl">남은 일수 (재고 알림)</label>
+        <input type="number" class="input" id="newMedDays" placeholder="예: 14">
+      </div>
+    </div>
+    <div class="row-2">
+      <div>
+        <label class="field-lbl">체크 방식</label>
+        <select id="newMedMode">
+          <option value="check">완료 체크 (1회)</option>
+          <option value="count">횟수 카운트 (여러 번)</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-lbl">하루 목표 횟수</label>
+        <input type="number" class="input" id="newMedGoal" value="1" min="1" max="20">
+      </div>
+    </div>
+    <label class="field-lbl">주의사항 / 메모</label>
+    <input type="text" class="input" id="newMedMemo" placeholder="예: 식후 급여 · 장갑 착용">
+    <div class="sheet-actions">
+      <button type="button" class="btn-ghost" data-close="medModal" style="flex:1;min-height:46px;">취소</button>
+      <button type="button" class="btn-primary" id="saveMedBtn" style="flex:1;">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD CLINIC MODAL -->
+<div class="backdrop" id="clinicModal">
+  <div class="sheet">
+    <h3>병원 추가</h3>
+    <p class="sub-note" style="margin-bottom:8px;">네이버 지도에서 바로 찾아 전화번호·주소를 복사하시거나, 아래 버튼으로 저에게 병원 이름만 보내 주시면 자동으로 찾아 드려요!</p>
+    <div style="display:flex;gap:8px;margin-bottom:6px;">
+      <a class="link-btn" id="naverSearchLink" href="https://map.naver.com/p/search/동물병원" target="_blank" style="margin:0;flex:1;">네이버 지도 검색</a>
+      <a class="link-btn ai" href="prompt:멍냥이 돌봄수첩에 동물병원 추가하려고 해요. 병원 이름을 말해주면 네이버 정보(전화·주소·휴진일) 찾아서 알려줘!" style="margin:0;flex:1;">자동 검색 요청</a>
+    </div>
+    <label class="field-lbl">병원 이름</label>
+    <input type="text" class="input" id="newClinicName" placeholder="예: ○○동물의료센터">
+    <label class="field-lbl">전화번호</label>
+    <input type="tel" class="input" id="newClinicPhone" placeholder="031-000-0000">
+    <label class="field-lbl">주소 · 진료시간 메모</label>
+    <input type="text" class="input" id="newClinicAddr" placeholder="예: 수요일 휴진 / 점심 13~14시">
+    <div class="sheet-actions">
+      <button type="button" class="btn-ghost" data-close="clinicModal" style="flex:1;min-height:46px;">취소</button>
+      <button type="button" class="btn-primary" id="saveClinicBtn" style="flex:1;">추가하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD VET LOG MODAL -->
+<div class="backdrop" id="vetLogModal">
+  <div class="sheet">
+    <h3>진료 · 검사 기록 추가</h3>
+    <div class="row-2">
+      <div>
+        <label class="field-lbl">방문 날짜</label>
+        <input type="date" class="input" id="vlDate">
+      </div>
+      <div>
+        <label class="field-lbl">체중 (kg)</label>
+        <input type="number" step="0.01" class="input" id="vlWeight" placeholder="예: 5.4">
+      </div>
+    </div>
+    <label class="field-lbl">병원 선택 (저장된 병원)</label>
+    <select id="vlClinicSelect"></select>
+    <input type="text" class="input" id="vlClinic" placeholder="직접 입력 (선택 시 자동 채움)" style="margin-top:6px;">
+    <div class="row-2">
+      <div>
+        <label class="field-lbl">병원비 · 약값 (원)</label>
+        <input type="number" class="input" id="vlCost" placeholder="예: 120000">
+      </div>
+      <div>
+        <label class="field-lbl">비용 구분</label>
+        <select id="vlCostKind">
+          <option value="진료비">진료비</option>
+          <option value="검사비">검사비</option>
+          <option value="약값">약값</option>
+          <option value="수액/소모품">수액/소모품</option>
+          <option value="재활/침치료">재활/침치료</option>
+          <option value="기타">기타</option>
+        </select>
+      </div>
+    </div>
+    <label class="field-lbl">검사 수치 · 처방 · 수의사 소견</label>
+    <textarea id="vlNote" placeholder="예: BUN / CRE 수치, 다음 재진·예방접종·정기검사 예약일 등"></textarea>
+    <div class="sheet-actions">
+      <button type="button" class="btn-ghost" data-close="vetLogModal" style="flex:1;min-height:46px;">취소</button>
+      <button type="button" class="btn-primary" id="saveVetLogBtn" style="flex:1;">기록하기</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ADD RECORD FILE MODAL -->
+<div class="backdrop" id="recModal">
+  <div class="sheet">
+    <h3>검사자료 · 엑스레이 저장</h3>
+    <label class="field-lbl">사진 또는 PDF 선택</label>
+    <input type="file" class="input" id="recFileInput" accept="image/*,application/pdf">
+    <div class="row-2">
+      <div>
+        <label class="field-lbl">종류</label>
+        <select id="recKind">
+          <option value="엑스레이">엑스레이</option>
+          <option value="초음파">초음파</option>
+          <option value="혈액검사">혈액검사</option>
+          <option value="처방전">처방전</option>
+          <option value="진단서">진단서/소견서</option>
+          <option value="기타">기타</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-lbl">검사 날짜</label>
+        <input type="date" class="input" id="recDate">
+      </div>
+    </div>
+    <label class="field-lbl">병원 선택 (저장된 병원)</label>
+    <select id="recClinicSelect"></select>
+    <input type="text" class="input" id="recClinic" placeholder="직접 입력" style="margin-top:6px;">
+    <label class="field-lbl">제목 / 메모</label>
+    <input type="text" class="input" id="recTitle" placeholder="예: 흉부 엑스레이 측면 · 폐/기관지 확인">
+    <div class="sheet-actions">
+      <button type="button" class="btn-ghost" data-close="recModal" style="flex:1;min-height:46px;">취소</button>
+      <button type="button" class="btn-primary" id="saveRecBtn" style="flex:1;">보관함에 저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- FULLSCREEN LIGHTBOX FOR X-RAYS / DOCS -->
+<div class="lightbox" id="recLightbox">
+  <div class="lb-top">
+    <div style="min-width:0;">
+      <div id="lbTitle" style="font-size:16px;font-weight:800;"></div>
+      <div id="lbMeta" style="font-size:12.5px;color:#B8C0CC;"></div>
+    </div>
+    <button type="button" class="btn-ghost" id="lbCloseBtn" style="background:#2B313C;color:#fff;border-color:#444C5C;">닫기</button>
+  </div>
+  <div class="lb-body" id="lbBody"></div>
+  <div class="lb-actions">
+    <button type="button" class="btn-danger" id="lbDelBtn" style="min-height:48px;padding:0 16px;">삭제</button>
+    <button type="button" class="btn-primary" id="lbShareBtn" style="flex:1;background:var(--amber);">공유 / 저장하기</button>
+  </div>
+</div>
+
+
+<div class="backdrop" id="costModal">
+  <div class="sheet">
+    <h3>병원비 · 약값 빠른 기록</h3>
+    <div class="row-2">
+      <div>
+        <label class="field-lbl">날짜</label>
+        <input type="date" class="input" id="cDate">
+      </div>
+      <div>
+        <label class="field-lbl">구분</label>
+        <select id="cKind">
+          <option value="약값">약값</option>
+          <option value="수액/소모품">수액/소모품</option>
+          <option value="진료비">진료비</option>
+          <option value="검사비">검사비</option>
+          <option value="재활/침치료">재활/침치료</option>
+          <option value="기타">기타</option>
+        </select>
+      </div>
+    </div>
+    <label class="field-lbl">금액 (원)</label>
+    <input type="number" class="input" id="cAmount" placeholder="예: 85000">
+    <label class="field-lbl">내용 / 병원</label>
+    <input type="text" class="input" id="cMemo" placeholder="예: 처방약 30일분 / ○○동물병원">
+    <label class="field-lbl">영수증 사진 보관 (선택)</label>
+    <input type="file" class="input" id="cReceiptFile" accept="image/*,application/pdf">
+    <div class="sheet-actions">
+      <button type="button" class="btn-ghost" data-close="costModal" style="flex:1;min-height:46px;">취소</button>
+      <button type="button" class="btn-primary" id="saveCostBtn" style="flex:1;">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  const DEFAULT_PETS = [
+    { id: 'pet_default', name: '멍냥이', age: 12, note: '상단 [+ 추가]로 아이를 더 등록하거나 이름을 바꿔 보세요' }
+  ];
+  const DEFAULT_MEDS = [
+    { id: 'm_am', pet: 'pet_default', name: '아침 처방약', time: '아침 08:00', kind: '약', mode: 'check', goal: 1 },
+    { id: 'm_pm', pet: 'pet_default', name: '저녁 처방약 · 영양제', time: '저녁 20:00', kind: '약', mode: 'check', goal: 1 },
+    { id: 'm_subq', pet: 'pet_default', name: '피하수액 / 주사 (예시)', time: '하루 여러 번 체크', kind: '수액', mode: 'count', goal: 2 }
+  ];
+  const DEFAULT_CLINICS = [];
+  const DEFAULT_VET_LOGS = [];
+
+  const COND_ITEMS = [
+    { key: 'appetite', label: '식욕' },
+    { key: 'water', label: '음수량' },
+    { key: 'toilet', label: '배변·소변' },
+    { key: 'energy', label: '기력·활동' }
+  ];
+  const COND_LABELS = { good: '좋음', mid: '보통', bad: '주의' };
+  const TYPE_LABELS = { symptom: '증상/기침', med: '투약/수액', food: '식사/음수', mood: '컨디션', etc: '기타', srr: '수면호흡수' };
+
+  function todayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+  function lsGet(k, fallback) {
+    try {
+      const v = localStorage.getItem(k);
+      return v ? JSON.parse(v) : fallback;
+    } catch { return fallback; }
+  }
+  function lsSet(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
+  }
+  let toastTimer = null;
+  let lastUndoFn = null;
+  function toast(msg, onUndo) {
+    const el = document.getElementById('toast');
+    if (toastTimer) clearTimeout(toastTimer);
+    lastUndoFn = typeof onUndo === 'function' ? onUndo : null;
+    if (lastUndoFn) {
+      el.className = 'toast show with-undo';
+      el.innerHTML = `<span>${msg}</span><button type="button" class="undo-btn" id="toastUndoBtn">↩ 되돌리기</button>`;
+      document.getElementById('toastUndoBtn').addEventListener('click', () => {
+        const fn = lastUndoFn;
+        lastUndoFn = null;
+        el.className = 'toast';
+        if (fn) fn();
+      });
+      toastTimer = setTimeout(() => { el.className = 'toast'; lastUndoFn = null; }, 7000);
+    } else {
+      el.className = 'toast show';
+      el.textContent = msg;
+      toastTimer = setTimeout(() => { el.className = 'toast'; }, 2400);
+    }
+  }
+
+  let activePet = sessionStorage.getItem('dog_active_pet') || 'pet_default';
+  let editingMedId = null;
+  let selectedDate = todayStr();
+  let srrCount = 0;
+  let srrStart = null;
+  let srrTimer = null;
+  let srrDone = false;
+  const SRR_WINDOW = 60; // 60-second exact veterinary SRR window
+
+  function getPets() { return lsGet('dog_pets', DEFAULT_PETS); }
+  function getMeds() { return lsGet('dog_meds', DEFAULT_MEDS); }
+  function getClinics() { return lsGet('dog_clinics', DEFAULT_CLINICS); }
+  function getVetLogs() { return lsGet('dog_vet_logs', DEFAULT_VET_LOGS); }
+  function getNotes() { return lsGet('dog_notes', []); }
+  function getChecks(petId, date) { return lsGet(`dog_chk_${date}_${petId}`, {}); }
+  function getCond(petId, date) { return lsGet(`dog_cond_${date}_${petId}`, {}); }
+
+  function renderPets() {
+    const pets = getPets();
+    if (!pets.some(p => p.id === activePet)) activePet = pets[0].id;
+    const strip = document.getElementById('petStrip');
+    strip.innerHTML = pets.map(p => {
+      const ph = lsGet(`dog_photo_${p.id}`, '');
+      return `
+      <button type="button" class="pet-chip ${p.id === activePet ? 'active' : ''}" data-pet="${p.id}">
+        ${ph ? `<img class="pet-avatar-sm" src="${ph}" alt="${p.name}">` : `<span class="pet-avatar-sm">🐾</span>`}
+        <span>${p.name}</span>
+        <span class="age">${p.age}살</span>
+      </button>`;
+    }).join('') + `<button type="button" class="pet-add" id="openAddPetBtn">+ 추가</button>`;
+
+    const curPet = pets.find(p => p.id === activePet);
+    const curPh = lsGet(`dog_photo_${activePet}`, '');
+    const pBtn = document.getElementById('petPhotoBtn');
+    if (pBtn) pBtn.innerHTML = curPh ? `<img src="${curPh}" alt="${curPet.name}">` : `<span>사진<br>추가</span>`;
+    const pn = document.getElementById('petBannerName');
+    if (pn) pn.textContent = `${curPet.name} (${curPet.age}살)`;
+    const ps = document.getElementById('petBannerSub');
+    if (ps) ps.textContent = curPet.note || '사진 버튼을 눌러 귀여운 얼굴을 넣어 보세요';
+
+    strip.querySelectorAll('.pet-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activePet = btn.dataset.pet;
+        sessionStorage.setItem('dog_active_pet', activePet);
+        resetSrr();
+        renderAll();
+      });
+    });
+    document.getElementById('openAddPetBtn').addEventListener('click', () => openModal('petModal'));
+  }
+
+  function medStateOf(checks, m) {
+    const raw = checks[m.id];
+    const isCount = m.mode === 'count' || (m.kind === '수액' && m.mode !== 'check');
+    const goal = Math.max(1, Number(m.goal) || (isCount ? 2 : 1));
+    const count = typeof raw === 'number' ? raw : (raw ? goal : 0);
+    const done = count >= goal;
+    return { isCount, goal, count, done };
+  }
+
+  function renderMeds() {
+    const date = selectedDate;
+    const pet = getPets().find(p => p.id === activePet);
+    const isToday = date === todayStr();
+    document.getElementById('medTitle').textContent = isToday ? `${pet.name} 오늘 약 · 케어 체크` : `${pet.name} ${date.slice(5).replace('-', '/')} 케어 기록`;
+    const meds = getMeds().filter(m => m.pet === activePet);
+    const checks = getChecks(activePet, date);
+    const doneCnt = meds.filter(m => medStateOf(checks, m).done).length;
+    const pct = meds.length ? Math.round((doneCnt / meds.length) * 100) : 0;
+    document.getElementById('medProgress').style.width = `${pct}%`;
+    document.getElementById('medSummary').textContent = meds.length
+      ? `${doneCnt} / ${meds.length} 완료 (${pct}%) · 항목은 매일 유지되고 체크·횟수만 매일 0으로 초기화돼요`
+      : '아직 등록된 항목이 없어요. 오른쪽 위 [+ 항목 추가]를 눌러 주세요.';
+
+    const list = document.getElementById('medList');
+    list.innerHTML = meds.map(m => {
+      const st = medStateOf(checks, m);
+      return `
+        <div class="med-item ${st.done ? 'done' : ''}" data-med="${m.id}" style="cursor:default;align-items:center;gap:10px;">
+          <div class="med-info">
+            <div class="med-name">${m.name}</div>
+            <div class="med-meta">${m.kind} · ${m.time || '수시'}${m.dose ? ' · ' + m.dose : ''}${m.days != null && m.days !== '' ? `<span class="stock-pill ${Number(m.days) <= 5 ? 'low' : ''}">${Number(m.days) <= 5 ? '재고 주의 ' : ''}${m.days}일분</span>` : ''}</div>
+            ${m.memo ? `<div class="med-meta" style="color:var(--amber);font-weight:600;">※ ${m.memo}</div>` : ''}
+          </div>
+          <div class="med-ctrl">
+            ${st.isCount ? `
+              <div class="cnt-box">
+                <button type="button" class="cnt-btn" data-dec-med="${m.id}" aria-label="1회 빼기">−</button>
+                <span class="cnt-val">${st.count}/${st.goal}회</span>
+                <button type="button" class="cnt-btn" data-inc-med="${m.id}" aria-label="1회 추가">+</button>
+              </div>
+            ` : `
+              <button type="button" class="done-btn ${st.done ? 'on' : ''}" data-tog-med="${m.id}">${st.done ? '완료 ✓' : '완료'}</button>
+            `}
+            <button type="button" class="edit-ico" data-edit-med="${m.id}" title="수정">✎</button>
+            <button type="button" class="del-x" data-del-med="${m.id}" title="삭제">×</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    list.querySelectorAll('[data-tog-med]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.togMed;
+        const m = meds.find(x => x.id === id);
+        const cur = getChecks(activePet, date);
+        const st = medStateOf(cur, m);
+        cur[id] = st.done ? 0 : st.goal;
+        lsSet(`dog_chk_${date}_${activePet}`, cur);
+        renderMeds();
+        renderSummary();
+      });
+    });
+    list.querySelectorAll('[data-inc-med]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.incMed;
+        const m = meds.find(x => x.id === id);
+        const cur = getChecks(activePet, date);
+        const st = medStateOf(cur, m);
+        cur[id] = st.count + 1;
+        lsSet(`dog_chk_${date}_${activePet}`, cur);
+        if (navigator.vibrate) try { navigator.vibrate(20); } catch {}
+        renderMeds();
+        renderSummary();
+      });
+    });
+    list.querySelectorAll('[data-dec-med]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.decMed;
+        const m = meds.find(x => x.id === id);
+        const cur = getChecks(activePet, date);
+        const st = medStateOf(cur, m);
+        cur[id] = Math.max(0, st.count - 1);
+        lsSet(`dog_chk_${date}_${activePet}`, cur);
+        renderMeds();
+        renderSummary();
+      });
+    });
+    list.querySelectorAll('[data-edit-med]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.editMed;
+        const m = getMeds().find(x => x.id === id);
+        if (!m) return;
+        editingMedId = id;
+        document.querySelector('#medModal h3').textContent = '약 · 케어 항목 수정';
+        document.getElementById('newMedName').value = m.name || '';
+        document.getElementById('newMedTime').value = m.time || '';
+        document.getElementById('newMedKind').value = m.kind || '약';
+        document.getElementById('newMedDose').value = m.dose || '';
+        document.getElementById('newMedDays').value = m.days != null ? m.days : '';
+        document.getElementById('newMedMode').value = m.mode || (m.kind === '수액' ? 'count' : 'check');
+        document.getElementById('newMedGoal').value = m.goal || 1;
+        document.getElementById('newMedMemo').value = m.memo || '';
+        openModal('medModal');
+      });
+    });
+    list.querySelectorAll('[data-del-med]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.delMed;
+        const prev = getMeds();
+        lsSet('dog_meds', prev.filter(m => m.id !== id));
+        renderMeds();
+        renderSummary();
+        toast('항목을 지웠어요', () => {
+          lsSet('dog_meds', prev);
+          renderMeds();
+          renderSummary();
+          toast('방금 삭제를 되돌렸어요');
+        });
+      });
+    });
+  }
+
+  function renderCond() {
+    const date = selectedDate;
+    const cond = getCond(activePet, date);
+    const grid = document.getElementById('condGrid');
+    grid.innerHTML = COND_ITEMS.map(item => `
+      <div class="cond-box">
+        <div class="cond-lbl">${item.label}</div>
+        <div class="pill-row">
+          ${['good', 'mid', 'bad'].map(lvl => `
+            <button type="button" class="pill ${lvl} ${cond[item.key] === lvl ? 'on' : ''}" data-ck="${item.key}" data-cv="${lvl}">${COND_LABELS[lvl]}</button>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+
+    grid.querySelectorAll('.pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cur = getCond(activePet, date);
+        cur[btn.dataset.ck] = btn.dataset.cv;
+        lsSet(`dog_cond_${date}_${activePet}`, cur);
+        renderCond();
+        renderSummary();
+      });
+    });
+  }
+
+  function updateSrrView() {
+    const bpmEl = document.getElementById('srrBpm');
+    const lblEl = document.getElementById('srrCountLbl');
+    const tapBtn = document.getElementById('srrTapBtn');
+    if (!srrStart) {
+      bpmEl.textContent = '--';
+      bpmEl.classList.remove('warn');
+      lblEl.textContent = '0회 · 60초 대기';
+      if (tapBtn) tapBtn.textContent = '60초 측정 시작\n(탭하면 시작)';
+      return;
+    }
+    const elapsed = Math.min(SRR_WINDOW, (Date.now() - srrStart) / 1000);
+    const left = Math.max(0, Math.ceil(SRR_WINDOW - elapsed));
+    if (srrDone || elapsed >= SRR_WINDOW) {
+      srrDone = true;
+      if (srrTimer) { clearInterval(srrTimer); srrTimer = null; }
+      const bpm = srrCount;
+      bpmEl.textContent = `${bpm}`;
+      bpmEl.classList.toggle('warn', bpm >= 30);
+      lblEl.textContent = `완료! 분당 ${srrCount}회 (60초)`;
+      if (tapBtn) tapBtn.textContent = '측정 완료\n아래 [기록하기]';
+      return;
+    }
+    // Show steady breath count + countdown (avoid wild 60->30->20 jump in first seconds)
+    bpmEl.textContent = `${srrCount}회`;
+    bpmEl.classList.remove('warn');
+    lblEl.textContent = `남은 ${left}초 · 진행 중`;
+    if (tapBtn) tapBtn.textContent = `호흡 +1\n(현재 ${srrCount}회)`;
+  }
+
+  function resetSrr() {
+    srrCount = 0;
+    srrStart = null;
+    srrDone = false;
+    if (srrTimer) { clearInterval(srrTimer); srrTimer = null; }
+    updateSrrView();
+  }
+
+  function renderTodayNotes() {
+    const date = selectedDate;
+    const list = getNotes().filter(n => n.pet === activePet && n.date === date);
+    const box = document.getElementById('todayNotesList');
+    if (!list.length) {
+      box.innerHTML = `<div class="empty">${date === todayStr() ? '오늘' : date.slice(5).replace('-', '/')} 작성된 메모가 아직 없어요.</div>`;
+      return;
+    }
+    box.innerHTML = list.map(n => `
+      <div class="entry">
+        <div class="entry-top">
+          <span class="badge ${n.type === 'symptom' ? 'rose' : 'sage'}">${TYPE_LABELS[n.type] || n.type}${n.tag ? ' · ' + n.tag : ''}</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="entry-date">${n.time}</span>
+            <button type="button" class="btn-danger" data-del-note="${n.id}">삭제</button>
+          </div>
+        </div>
+        <div class="entry-body">${n.body}</div>
+      </div>
+    `).join('');
+    box.querySelectorAll('[data-del-note]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const prev = getNotes();
+        lsSet('dog_notes', prev.filter(x => x.id !== btn.dataset.delNote));
+        renderTodayNotes();
+        renderSummary();
+        toast('메모를 지웠어요', () => { lsSet('dog_notes', prev); renderTodayNotes(); renderSummary(); toast('메모를 복구했어요'); });
+      });
+    });
+  }
+
+  function renderClinics() {
+    const clinics = getClinics();
+    const box = document.getElementById('clinicList');
+    if (!clinics.length) {
+      box.innerHTML = '<div class="empty">자주 가는 동물병원을 [+ 병원 추가]로 등록하면 번호 확인과 진료 기록 선택이 훨씬 편해요.</div>';
+      return;
+    }
+    box.innerHTML = clinics.map(c => `
+      <div class="clinic-card">
+        <div style="min-width:0;">
+          <div class="clinic-name">${c.name}</div>
+          <div class="clinic-addr">${c.addr ? c.addr + '<br>' : ''}<span style="user-select:text;-webkit-user-select:text;font-weight:700;color:var(--sage);">${c.phone || ''}</span></div>
+        </div>
+        <button type="button" class="del-x" data-del-clinic="${c.id}" title="삭제">×</button>
+      </div>
+    `).join('');
+    box.querySelectorAll('[data-del-clinic]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const prev = getClinics();
+        lsSet('dog_clinics', prev.filter(x => x.id !== btn.dataset.delClinic));
+        renderClinics();
+        syncClinicSelects();
+        toast('병원을 지웠어요', () => { lsSet('dog_clinics', prev); renderClinics(); syncClinicSelects(); toast('병원을 복구했어요'); });
+      });
+    });
+  }
+
+  function renderVetLogs() {
+    const logs = getVetLogs().filter(v => v.pet === activePet).sort((a, b) => b.date.localeCompare(a.date));
+    const box = document.getElementById('vetLogsList');
+    if (!logs.length) {
+      box.innerHTML = '<div class="empty">진료 기록을 추가해 보세요.</div>';
+      return;
+    }
+    box.innerHTML = logs.map(v => `
+      <div class="entry">
+        <div class="entry-top">
+          <span class="badge">${v.clinic || '병원 진료'}${v.weight ? ' · ' + v.weight + 'kg' : ''}${v.cost ? ' · ' + Number(v.cost).toLocaleString() + '원' : ''}</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="entry-date">${v.date}</span>
+            <button type="button" class="btn-danger" data-del-vl="${v.id}">삭제</button>
+          </div>
+        </div>
+        <div class="entry-body">${v.note}</div>
+      </div>
+    `).join('');
+    box.querySelectorAll('[data-del-vl]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const prev = getVetLogs();
+        lsSet('dog_vet_logs', prev.filter(x => x.id !== btn.dataset.delVl));
+        renderVetLogs();
+        renderSummary();
+        toast('진료 기록을 지웠어요', () => { lsSet('dog_vet_logs', prev); renderVetLogs(); renderSummary(); toast('진료 기록을 복구했어요'); });
+      });
+    });
+  }
+
+  function renderSummary() {
+    const pet = getPets().find(p => p.id === activePet);
+    document.getElementById('sumTitle').textContent = `${pet.name} 최근 7일 요약 리포트`;
+    const notes = getNotes().filter(n => n.pet === activePet);
+    const vetLogs = getVetLogs().filter(v => v.pet === activePet).sort((a, b) => b.date.localeCompare(a.date));
+    const srrs = notes.filter(n => n.type === 'srr');
+    const lastWeight = vetLogs.find(v => v.weight)?.weight || '-';
+    const avgSrr = srrs.length ? Math.round(srrs.reduce((s, n) => s + (n.bpm || 0), 0) / srrs.length) + '회' : '-';
+    const symptomCnt = notes.filter(n => n.type === 'symptom').length;
+
+    document.getElementById('summaryStats').innerHTML = `
+      <div class="stat-tile"><div class="stat-val">${lastWeight === '-' ? '-' : lastWeight + 'kg'}</div><div class="stat-lbl">최근 체중</div></div>
+      <div class="stat-tile"><div class="stat-val">${avgSrr}</div><div class="stat-lbl">평균 수면호흡수</div></div>
+      <div class="stat-tile"><div class="stat-val">${symptomCnt}건</div><div class="stat-lbl">증상/기침 메모</div></div>
+    `;
+
+    const merged = [
+      ...notes.map(n => ({ date: `${n.date} ${n.time}`, kind: TYPE_LABELS[n.type] || n.type, text: `${n.tag ? '[' + n.tag + '] ' : ''}${n.body}` })),
+      ...vetLogs.map(v => ({ date: v.date, kind: `병원 · ${v.clinic}`, text: `${v.weight ? '체중 ' + v.weight + 'kg · ' : ''}${v.note}` }))
+    ].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 20);
+
+    const rp = document.getElementById('reportPreview'); if (rp) rp.textContent = buildVetReportText();
+    document.getElementById('allTimeline').innerHTML = merged.length
+      ? merged.map(m => `
+        <div class="entry">
+          <div class="entry-top"><span class="badge sage">${m.kind}</span><span class="entry-date">${m.date}</span></div>
+          <div class="entry-body">${m.text}</div>
+        </div>`).join('')
+      : '<div class="empty">아직 기록이 없어요.</div>';
+  }
+
+  function buildVetReportText() {
+    const pet = getPets().find(p => p.id === activePet);
+    const date = selectedDate;
+    const meds = getMeds().filter(m => m.pet === activePet);
+    const checks = getChecks(activePet, date);
+    const cond = getCond(activePet, date);
+    const notes = getNotes().filter(n => n.pet === activePet).slice(0, 8);
+    const vets = getVetLogs().filter(v => v.pet === activePet).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
+
+    let out = `[${pet.name} (${pet.age}살) 건강 요약 · ${date}]\n`;
+    out += `• 오늘 복약/케어: ${meds.filter(m => medStateOf(checks, m).done).length}/${meds.length} 완료\n`;
+    meds.forEach(m => { const st = medStateOf(checks, m); out += `  - ${m.name}: ${st.isCount ? st.count + '/' + st.goal + '회' : (st.done ? '완료' : '미완료')}\n`; });
+    out += `• 컨디션: ` + COND_ITEMS.map(i => `${i.label} ${COND_LABELS[cond[i.key]] || '-'}`).join(' / ') + `\n`;
+    if (notes.length) {
+      out += `\n[최근 증상 · 메모]\n`;
+      notes.forEach(n => { out += `- ${n.date} ${n.time} [${TYPE_LABELS[n.type] || n.type}] ${n.tag ? n.tag + ' - ' : ''}${n.body}\n`; });
+    }
+    if (vets.length) {
+      out += `\n[최근 진료 기록]\n`;
+      vets.forEach(v => { out += `- ${v.date} ${v.clinic}${v.weight ? ' (' + v.weight + 'kg)' : ''}: ${v.note}\n`; });
+    }
+    return out;
+  }
+
+  function openModal(id) { document.getElementById(id).classList.add('show'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+  function renderAll() {
+    renderPets();
+    renderMeds();
+    renderCond();
+    renderTodayNotes();
+    renderClinics();
+    renderVetLogs();
+    renderSummary();
+    renderRecFilters();
+    renderRecGrid();
+    syncClinicSelects();
+    renderCosts();
+  }
+
+  // Events
+  function shiftDate(ymd, delta) {
+    const [y, m, d] = ymd.split('-').map(Number);
+    const dt = new Date(y, m - 1, d + delta);
+    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+  }
+  function setDateView(ymd) {
+    selectedDate = ymd || todayStr();
+    const dp = document.getElementById('datePicker');
+    if (dp) dp.value = selectedDate;
+    const tb = document.getElementById('dateTodayBtn');
+    if (tb) tb.classList.toggle('show', selectedDate !== todayStr());
+    renderMeds();
+    renderCond();
+    renderTodayNotes();
+    renderSummary();
+  }
+  document.getElementById('datePicker').value = selectedDate;
+  document.getElementById('datePicker').addEventListener('change', (e) => setDateView(e.target.value));
+  document.getElementById('datePrevBtn').addEventListener('click', () => setDateView(shiftDate(selectedDate, -1)));
+  document.getElementById('dateNextBtn').addEventListener('click', () => setDateView(shiftDate(selectedDate, 1)));
+  document.getElementById('dateTodayBtn').addEventListener('click', () => setDateView(todayStr()));
+  document.getElementById('vlDate').value = todayStr();
+
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    });
+  });
+
+  document.querySelectorAll('[data-close]').forEach(btn => {
+    btn.addEventListener('click', () => closeModal(btn.dataset.close));
+  });
+
+  document.getElementById('openAddMedBtn').addEventListener('click', () => {
+    editingMedId = null;
+    document.querySelector('#medModal h3').textContent = '약 · 케어 항목 추가';
+    document.getElementById('newMedName').value = '';
+    document.getElementById('newMedTime').value = '';
+    document.getElementById('newMedDose').value = '';
+    document.getElementById('newMedDays').value = '';
+    document.getElementById('newMedMemo').value = '';
+    document.getElementById('newMedMode').value = 'check';
+    document.getElementById('newMedGoal').value = 1;
+    openModal('medModal');
+  });
+  document.getElementById('openAddClinicBtn').addEventListener('click', () => openModal('clinicModal'));
+  document.getElementById('openAddVetLogBtn').addEventListener('click', () => openModal('vetLogModal'));
+
+  document.getElementById('savePetBtn').addEventListener('click', () => {
+    const name = document.getElementById('newPetName').value.trim();
+    if (!name) return;
+    const pets = getPets();
+    const id = 'pet_' + Date.now();
+    pets.push({ id, name, age: Number(document.getElementById('newPetAge').value) || 10, note: document.getElementById('newPetNote').value.trim() });
+    lsSet('dog_pets', pets);
+    activePet = id;
+    document.getElementById('newPetName').value = '';
+    document.getElementById('newPetAge').value = '';
+    document.getElementById('newPetNote').value = '';
+    closeModal('petModal');
+    renderAll();
+    toast(`${name} 수첩을 만들었어요`);
+  });
+
+  document.getElementById('saveMedBtn').addEventListener('click', () => {
+    const name = document.getElementById('newMedName').value.trim();
+    if (!name) return;
+    const prev = getMeds();
+    const meds = prev.map(x => ({ ...x }));
+    const payload = {
+      name,
+      time: document.getElementById('newMedTime').value.trim() || '매일',
+      kind: document.getElementById('newMedKind').value,
+      dose: document.getElementById('newMedDose').value.trim(),
+      days: document.getElementById('newMedDays').value.trim(),
+      memo: document.getElementById('newMedMemo').value.trim(),
+      mode: document.getElementById('newMedMode').value,
+      goal: Math.max(1, Number(document.getElementById('newMedGoal').value) || 1)
+    };
+    const wasEdit = !!editingMedId;
+    if (wasEdit) {
+      const idx = meds.findIndex(x => x.id === editingMedId);
+      if (idx !== -1) meds[idx] = { ...meds[idx], ...payload };
+      editingMedId = null;
+    } else {
+      meds.push({ id: 'med_' + Date.now(), pet: activePet, ...payload });
+    }
+    lsSet('dog_meds', meds);
+    closeModal('medModal');
+    renderMeds();
+    renderSummary();
+    toast(wasEdit ? '항목을 수정했어요' : '항목을 추가했어요', () => {
+      lsSet('dog_meds', prev);
+      renderMeds();
+      renderSummary();
+      toast(wasEdit ? '수정을 되돌렸어요' : '추가를 되돌렸어요');
+    });
+  });
+
+  document.getElementById('saveClinicBtn').addEventListener('click', () => {
+    const name = document.getElementById('newClinicName').value.trim();
+    const phone = document.getElementById('newClinicPhone').value.trim();
+    if (!name || !phone) return;
+    const clinics = getClinics();
+    clinics.push({ id: 'cl_' + Date.now(), name, phone, addr: document.getElementById('newClinicAddr').value.trim() });
+    lsSet('dog_clinics', clinics);
+    document.getElementById('newClinicName').value = '';
+    document.getElementById('newClinicPhone').value = '';
+    document.getElementById('newClinicAddr').value = '';
+    closeModal('clinicModal');
+    renderClinics();
+    toast('병원을 추가했어요');
+  });
+
+  document.getElementById('saveVetLogBtn').addEventListener('click', () => {
+    const note = document.getElementById('vlNote').value.trim();
+    if (!note) return;
+    const logs = getVetLogs();
+    logs.unshift({
+      id: 'vl_' + Date.now(),
+      pet: activePet,
+      date: document.getElementById('vlDate').value || todayStr(),
+      clinic: document.getElementById('vlClinic').value.trim(),
+      weight: document.getElementById('vlWeight').value.trim(),
+      cost: Number(document.getElementById('vlCost').value) || 0,
+      costKind: document.getElementById('vlCostKind').value,
+      note
+    });
+    document.getElementById('vlCost').value = '';
+    lsSet('dog_vet_logs', logs);
+    document.getElementById('vlNote').value = '';
+    document.getElementById('vlWeight').value = '';
+    closeModal('vetLogModal');
+    renderVetLogs();
+    renderSummary();
+    toast('진료 기록을 저장했어요');
+    if (window.onPetLogSavedForAds) window.onPetLogSavedForAds();
+  });
+
+  document.getElementById('srrTapBtn').addEventListener('click', () => {
+    if (srrDone) return toast('60초 측정 완료! [기록하기] 또는 [초기화]를 눌러 주세요');
+    if (!srrStart) {
+      srrStart = Date.now();
+      srrCount = 0;
+      srrTimer = setInterval(updateSrrView, 250);
+      if (navigator.vibrate) try { navigator.vibrate(35); } catch {}
+      updateSrrView();
+      return;
+    }
+    srrCount += 1;
+    if (navigator.vibrate) try { navigator.vibrate(25); } catch {}
+    updateSrrView();
+  });
+  document.getElementById('srrResetBtn').addEventListener('click', resetSrr);
+  document.getElementById('srrSaveBtn').addEventListener('click', () => {
+    if (!srrStart || srrCount === 0) return toast('먼저 숨 쉴 때마다 탭해 주세요');
+    const elapsed = Math.min(SRR_WINDOW, Math.max(1, (Date.now() - srrStart) / 1000));
+    const bpm = srrDone ? srrCount : Math.round((srrCount / elapsed) * 60);
+    const now = new Date();
+    const notes = getNotes();
+    notes.unshift({
+      id: 'n_' + Date.now(),
+      pet: activePet,
+      date: selectedDate,
+      time: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
+      type: 'srr',
+      tag: `${bpm}회/분`,
+      bpm,
+      body: `수면 중 호흡수 측정: ${srrCount}회 / ${Math.round(elapsed)}초 (분당 ${bpm}회 · ${bpm >= 30 ? '주의 필요' : '안정 범위'})`
+    });
+    lsSet('dog_notes', notes);
+    resetSrr();
+    renderTodayNotes();
+    renderSummary();
+    toast(`호흡수 ${bpm}회/분 저장했어요`);
+  });
+
+  document.getElementById('saveNoteBtn').addEventListener('click', () => {
+    const body = document.getElementById('noteBody').value.trim();
+    if (!body) return toast('내용을 적어 주세요');
+    const now = new Date();
+    const notes = getNotes();
+    notes.unshift({
+      id: 'n_' + Date.now(),
+      pet: activePet,
+      date: selectedDate,
+      time: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
+      type: document.getElementById('noteType').value,
+      tag: document.getElementById('noteTag').value.trim(),
+      body
+    });
+    lsSet('dog_notes', notes);
+    document.getElementById('noteBody').value = '';
+    document.getElementById('noteTag').value = '';
+    renderTodayNotes();
+    renderSummary();
+    toast('수첩에 기록했어요');
+  });
+
+
+  // === CLINIC DROPDOWN SYNC (Saved clinics -> Vet Log & Record Upload) ===
+  function syncClinicSelects() {
+    const clinics = getClinics();
+    const opts = '<option value="">저장된 병원 선택...</option>' + clinics.map(c => `<option value="${c.name}">${c.name}</option>`).join('') + '<option value="__custom__">직접 입력</option>';
+    ['vlClinicSelect', 'recClinicSelect'].forEach(selId => {
+      const sel = document.getElementById(selId);
+      if (sel) sel.innerHTML = opts;
+    });
+  }
+  const vlSel = document.getElementById('vlClinicSelect');
+  if (vlSel) vlSel.addEventListener('change', (e) => {
+    const inp = document.getElementById('vlClinic');
+    if (e.target.value && e.target.value !== '__custom__') inp.value = e.target.value;
+    else if (e.target.value === '__custom__') { inp.value = ''; inp.focus(); }
+  });
+  const recSel = document.getElementById('recClinicSelect');
+  if (recSel) recSel.addEventListener('change', (e) => {
+    const inp = document.getElementById('recClinic');
+    if (e.target.value && e.target.value !== '__custom__') inp.value = e.target.value;
+    else if (e.target.value === '__custom__') { inp.value = ''; inp.focus(); }
+  });
+  const ncn = document.getElementById('newClinicName');
+  if (ncn) ncn.addEventListener('input', (e) => {
+    const q = e.target.value.trim() || '동물병원';
+    document.getElementById('naverSearchLink').href = 'https://map.naver.com/p/search/' + encodeURIComponent(q);
+  });
+
+  // === CANINE BLOODWORK ANALYZER (Reference ranges for adult/senior dogs) ===
+  const LAB_REFS = [
+    { id: 'labBun',  name: 'BUN (혈중요소질소)', min: 7,   max: 27,  unit: 'mg/dL', hi: '신장 부담·탈수 가능성 — 음수량·수액 주기 확인 권장', lo: '단백질 섭취 저하·간 기능 저하 가능' },
+    { id: 'labCrea', name: 'CREA (크레아티닌)',  min: 0.5, max: 1.8, unit: 'mg/dL', hi: '신장 여과 기능 저하 주의 (기저질환·복약 중이면 수의사 추적 필수)', lo: '근육량 감소 가능성' },
+    { id: 'labSdma', name: 'SDMA (조기신장)',    min: 0,   max: 14,  unit: 'µg/dL', hi: '초기 신기능 저하 신호 — 수의사와 신장식·수액 상담 권장', lo: '' },
+    { id: 'labAlt',  name: 'ALT (간 수치)',      min: 10,  max: 125, unit: 'U/L',   hi: '간세포 스트레스·약물 영향 가능 — 복약 간보호제 점검', lo: '' },
+    { id: 'labAlp',  name: 'ALP (간/담도)',      min: 23,  max: 212, unit: 'U/L',   hi: '담도·간·부신(쿠싱)·스테로이드 영향 가능성', lo: '' },
+    { id: 'labPcv',  name: 'PCV/HCT (적혈구)',   min: 37,  max: 55,  unit: '%',     hi: '탈수(혈액 농축) 가능성 — 음수량 체크', lo: '빈혈 주의! 잇몸 창백·무기력·호흡수 상승 관찰 필요' },
+    { id: 'labAlb',  name: 'ALB (알부민)',       min: 2.3, max: 4.0, unit: 'g/dL',  hi: '탈수 가능성', lo: '영양 저하·신장/장 단백 소실 주의' },
+    { id: 'labGlu',  name: 'GLU (혈당)',         min: 74,  max: 143, unit: 'mg/dL', hi: '스트레스성 고혈당 또는 당뇨 확인 필요', lo: '저혈당 주의 — 기력 저하·떨림 시 즉시 병원' }
+  ];
+  document.getElementById('runLabAnaBtn').addEventListener('click', () => {
+    const out = document.getElementById('labAnaResult');
+    const items = [];
+    const summaryParts = [];
+    LAB_REFS.forEach(r => {
+      const raw = document.getElementById(r.id).value.trim();
+      if (!raw) return;
+      const val = Number(raw);
+      if (isNaN(val)) return;
+      if (val > r.max) {
+        items.push(`<div class="ana-item high">▲ ${r.name}: <b>${val} ${r.unit}</b> (참고 ${r.min}~${r.max})<br>${r.hi}</div>`);
+        summaryParts.push(`${r.name} ${val}(높음)`);
+      } else if (val < r.min) {
+        items.push(`<div class="ana-item warn">▼ ${r.name}: <b>${val} ${r.unit}</b> (참고 ${r.min}~${r.max})<br>${r.lo || '참고 범위보다 낮아요.'}</div>`);
+        summaryParts.push(`${r.name} ${val}(낮음)`);
+      } else {
+        items.push(`<div class="ana-item">✓ ${r.name}: <b>${val} ${r.unit}</b> · 정상 범위 (${r.min}~${r.max})</div>`);
+        summaryParts.push(`${r.name} ${val}(정상)`);
+      }
+    });
+    if (!items.length) {
+      out.innerHTML = '<div class="empty">분석할 검사 수치를 하나 이상 입력해 주세요.</div>';
+      return;
+    }
+    out.innerHTML = items.join('') + `<div style="font-size:12px;color:var(--muted);margin-top:4px;">※ 참고 범위는 일반 성견 기준이며, 병원 검사 장비에 따라 다를 수 있습니다.</div>`;
+    // Save summary note into today's vet notes automatically? Keep clean with a toast + manual save button
+    toast(`${items.length}개 항목 분석 완료!`);
+  });
+
+
+  // === MEDICAL RECORDS VAULT (IndexedDB for X-rays, ultrasound, lab sheets, PDFs) ===
+  const REC_KINDS = ['전체', '엑스레이', '초음파', '혈액검사', '처방전', '진단서', '기타'];
+  let activeRecFilter = '전체';
+  let currentLbRec = null;
+  let dbPromise = null;
+
+  function openRecDb() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise((resolve, reject) => {
+      const req = indexedDB.open('senior_dog_vault_v1', 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains('records')) {
+          db.createObjectStore('records', { keyPath: 'id' });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    return dbPromise;
+  }
+
+  function lsRecKeys() {
+    const keys = [];
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('dog_rec_')) keys.push(k);
+      }
+    } catch {}
+    return keys;
+  }
+  function lsRecGetAll() {
+    const out = [];
+    lsRecKeys().forEach(k => {
+      try {
+        const obj = JSON.parse(localStorage.getItem(k));
+        if (obj && obj.id) out.push(obj);
+      } catch {}
+    });
+    return out;
+  }
+
+  async function idbGetAll() {
+    let fromIdb = [];
+    try {
+      const db = await openRecDb();
+      fromIdb = await new Promise((resolve, reject) => {
+        const tx = db.transaction('records', 'readonly');
+        const req = tx.objectStore('records').getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    } catch {}
+    const fromLs = lsRecGetAll();
+    const map = new Map();
+    [...fromLs, ...fromIdb].forEach(r => { if (r && r.id) map.set(r.id, r); });
+    return Array.from(map.values());
+  }
+  async function idbPut(item) {
+    // 1) Try IndexedDB first (best for large PDFs & APK/PWA)
+    try {
+      const db = await openRecDb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction('records', 'readwrite');
+        tx.objectStore('records').put(item);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      return 'idb';
+    } catch {}
+    // 2) Fallback to localStorage (works inside Pickle mini-app sandbox!)
+    try {
+      const str = JSON.stringify(item);
+      localStorage.setItem('dog_rec_' + item.id, str);
+      return 'ls';
+    } catch (e) {
+      throw new Error('SIZE_LIMIT');
+    }
+  }
+  async function idbDel(id) {
+    try { localStorage.removeItem('dog_rec_' + id); } catch {}
+    try {
+      const db = await openRecDb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction('records', 'readwrite');
+        tx.objectStore('records').delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch {}
+  }
+
+  function renderRecFilters() {
+    const strip = document.getElementById('recFilterStrip');
+    if (!strip) return;
+    strip.innerHTML = REC_KINDS.map(k => `<button type="button" class="f-chip ${activeRecFilter === k ? 'on' : ''}" data-fk="${k}">${k}</button>`).join('');
+    strip.querySelectorAll('.f-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeRecFilter = btn.dataset.fk;
+        renderRecFilters();
+        renderRecGrid();
+      });
+    });
+  }
+
+  async function renderRecGrid() {
+    const grid = document.getElementById('recGrid');
+    if (!grid) return;
+    const all = (await idbGetAll()).filter(r => r.pet === activePet).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    const filtered = activeRecFilter === '전체' ? all : all.filter(r => r.kind === activeRecFilter);
+    if (!filtered.length) {
+      grid.innerHTML = '<div class="empty" style="grid-column:1/-1;">저장된 검사자료가 아직 없어요. [+ 자료 저장]으로 엑스레이·혈액검사 사진을 넣어 두세요.</div>';
+      return;
+    }
+    grid.innerHTML = filtered.map(r => {
+      const isImg = (r.mime || '').startsWith('image/');
+      return `
+        <div class="rec-card" data-rid="${r.id}">
+          ${isImg ? `<img class="rec-thumb" src="${r.dataUrl}" alt="${r.title}">` : `<div class="rec-thumb">PDF 문서<br>${r.kind}</div>`}
+          <div class="rec-info">
+            <div class="rec-title">${r.title || r.kind}</div>
+            <div class="rec-meta">${r.kind} · ${r.date}${r.clinic ? ' · ' + r.clinic : ''}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+    grid.querySelectorAll('.rec-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const rec = filtered.find(x => x.id === card.dataset.rid);
+        if (rec) openLightbox(rec);
+      });
+    });
+  }
+
+  function openLightbox(rec) {
+    currentLbRec = rec;
+    document.getElementById('lbTitle').textContent = `${rec.title || rec.kind}`;
+    document.getElementById('lbMeta').textContent = `${rec.kind} · ${rec.date}${rec.clinic ? ' · ' + rec.clinic : ''}`;
+    const body = document.getElementById('lbBody');
+    if ((rec.mime || '').startsWith('image/')) {
+      body.innerHTML = `<img src="${rec.dataUrl}" alt="${rec.title}">`;
+    } else {
+      body.innerHTML = `<div style="text-align:center;padding:24px;"><div style="font-size:18px;font-weight:800;margin-bottom:8px;">PDF 검사 문서</div><div style="font-size:14px;color:#B8C0CC;">아래 [공유 / 저장하기]를 눌러 원본 PDF를 열어 보세요.</div></div>`;
+    }
+    document.getElementById('recLightbox').classList.add('show');
+  }
+
+  document.getElementById('recDate').value = todayStr();
+  document.getElementById('openAddRecBtn').addEventListener('click', () => openModal('recModal'));
+  document.getElementById('lbCloseBtn').addEventListener('click', () => document.getElementById('recLightbox').classList.remove('show'));
+
+  function compressImageDataUrl(dataUrl, maxDim, quality) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
+          else { w = Math.round(w * maxDim / h); h = maxDim; }
+        }
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(c.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => resolve(dataUrl);
+      img.src = dataUrl;
+    });
+  }
+
+  document.getElementById('saveRecBtn').addEventListener('click', () => {
+    const file = document.getElementById('recFileInput').files[0];
+    if (!file) return toast('사진이나 PDF 파일을 선택해 주세요');
+    const reader = new FileReader();
+    reader.onload = async () => {
+      let dataUrl = reader.result;
+      let mime = file.type || 'application/octet-stream';
+      const isImg = mime.startsWith('image/');
+      if (isImg && dataUrl.length > 550000) {
+        dataUrl = await compressImageDataUrl(dataUrl, 1200, 0.78);
+        mime = 'image/jpeg';
+      }
+      const rec = {
+        id: 'rec_' + Date.now(),
+        pet: activePet,
+        kind: document.getElementById('recKind').value,
+        date: document.getElementById('recDate').value || todayStr(),
+        clinic: document.getElementById('recClinic').value.trim(),
+        title: document.getElementById('recTitle').value.trim() || file.name,
+        fileName: file.name,
+        mime,
+        dataUrl
+      };
+      try {
+        await idbPut(rec);
+        document.getElementById('recFileInput').value = '';
+        document.getElementById('recTitle').value = '';
+        closeModal('recModal');
+        renderRecGrid();
+        toast('보관함에 안전하게 저장했어요!');
+      } catch (e) {
+        if (isImg) {
+          try {
+            rec.dataUrl = await compressImageDataUrl(reader.result, 800, 0.65);
+            rec.mime = 'image/jpeg';
+            await idbPut(rec);
+            document.getElementById('recFileInput').value = '';
+            document.getElementById('recTitle').value = '';
+            closeModal('recModal');
+            renderRecGrid();
+            toast('용량을 자동 최적화해서 저장했어요!');
+            return;
+          } catch {}
+        }
+        const mb = (file.size / (1024 * 1024)).toFixed(1);
+        toast(`이 파일(${mb}MB)은 앱 임시 저장 한도보다 커요. 화면 캡처(사진)로 올려 주세요!`);
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById('lbDelBtn').addEventListener('click', async () => {
+    if (!currentLbRec) return;
+    await idbDel(currentLbRec.id);
+    document.getElementById('recLightbox').classList.remove('show');
+    currentLbRec = null;
+    renderRecGrid();
+    toast('자료를 삭제했어요');
+  });
+
+  document.getElementById('lbShareBtn').addEventListener('click', async () => {
+    if (!currentLbRec) return;
+    try {
+      const res = await fetch(currentLbRec.dataUrl);
+      const blob = await res.blob();
+      const file = new File([blob], currentLbRec.fileName || `vet-record-${currentLbRec.date}.jpg`, { type: currentLbRec.mime });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: currentLbRec.title });
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      toast('파일을 내려받았어요');
+    } catch (e) {
+      if (e && e.name !== 'AbortError') toast('공유/저장에 실패했어요');
+    }
+  });
+
+
+  // === PET PROFILE PHOTO (compressed 200x200 JPEG in localStorage) ===
+  function triggerPetPhoto() {
+    const inp = document.getElementById('petPhotoInput');
+    if (inp) inp.click();
+  }
+  document.getElementById('petPhotoBtn').addEventListener('click', triggerPetPhoto);
+  document.getElementById('petPhotoEditBtn').addEventListener('click', triggerPetPhoto);
+  document.getElementById('petPhotoInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const size = 220;
+        const c = document.createElement('canvas');
+        c.width = size; c.height = size;
+        const ctx = c.getContext('2d');
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        const dataUrl = c.toDataURL('image/jpeg', 0.82);
+        lsSet(`dog_photo_${activePet}`, dataUrl);
+        e.target.value = '';
+        renderPets();
+        toast('프로필 사진을 저장했어요!');
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+
+  // === VET COST & MEDICATION EXPENSE TRACKER ===
+  function getCosts() { return lsGet('dog_costs', []); }
+  function fmtWon(n) { return (Number(n) || 0).toLocaleString() + '원'; }
+  function allCostRows() {
+    const vlRows = getVetLogs().filter(v => Number(v.cost) > 0).map(v => ({
+      id: v.id, src: 'vl', pet: v.pet, date: v.date,
+      kind: v.costKind || '진료비', amount: Number(v.cost),
+      memo: `${v.clinic || '병원'} · ${v.note || ''}`.trim()
+    }));
+    const cRows = getCosts().map(c => ({ ...c, src: 'c' }));
+    return [...vlRows, ...cRows].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  }
+
+  function renderCosts() {
+    const statsEl = document.getElementById('costStats');
+    const listEl = document.getElementById('costList');
+    if (!statsEl || !listEl) return;
+    const all = allCostRows();
+    const ym = todayStr().slice(0, 7);
+    const yr = todayStr().slice(0, 4);
+    const petMonth = all.filter(r => r.pet === activePet && (r.date || '').startsWith(ym)).reduce((s, r) => s + r.amount, 0);
+    const petYear  = all.filter(r => r.pet === activePet && (r.date || '').startsWith(yr)).reduce((s, r) => s + r.amount, 0);
+    const allMonth = all.filter(r => (r.date || '').startsWith(ym)).reduce((s, r) => s + r.amount, 0);
+
+    statsEl.innerHTML = `
+      <div class="stat-tile"><div class="stat-val" style="font-size:15px;">${fmtWon(petMonth)}</div><div class="stat-lbl">이번 달 (현재 아이)</div></div>
+      <div class="stat-tile"><div class="stat-val" style="font-size:15px;">${fmtWon(petYear)}</div><div class="stat-lbl">올해 누적 (현재 아이)</div></div>
+      <div class="stat-tile"><div class="stat-val" style="font-size:15px;color:var(--amber);">${fmtWon(allMonth)}</div><div class="stat-lbl">이번 달 (전체 합계)</div></div>
+    `;
+    const petRows = all.filter(r => r.pet === activePet);
+    if (!petRows.length) {
+      listEl.innerHTML = '<div class="empty">아직 기록된 병원비·약값이 없어요.</div>';
+      return;
+    }
+    listEl.innerHTML = petRows.slice(0, 15).map(r => `
+      <div class="entry">
+        <div class="entry-top">
+          <span class="badge">${r.kind} · ${fmtWon(r.amount)}</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="entry-date">${r.date}</span>
+            ${r.src === 'c' ? `<button type="button" class="del-x" data-del-cost="${r.id}" title="삭제">×</button>` : ''}
+          </div>
+        </div>
+        <div class="entry-body" style="font-size:13.5px;">${r.memo || '-'}</div>
+      </div>
+    `).join('');
+    listEl.querySelectorAll('[data-del-cost]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const prev = getCosts();
+        lsSet('dog_costs', prev.filter(x => x.id !== btn.dataset.delCost));
+        renderCosts();
+        toast('비용 기록을 지웠어요', () => { lsSet('dog_costs', prev); renderCosts(); toast('비용 기록을 복구했어요'); });
+      });
+    });
+  }
+
+  document.getElementById('cDate').value = todayStr();
+  document.getElementById('openAddCostBtn').addEventListener('click', () => openModal('costModal'));
+  document.getElementById('saveCostBtn').addEventListener('click', () => {
+    const amount = Number(document.getElementById('cAmount').value);
+    if (!amount || amount <= 0) return toast('금액을 입력해 주세요');
+    const prev = getCosts();
+    const next = [{
+      id: 'cost_' + Date.now(),
+      pet: activePet,
+      date: document.getElementById('cDate').value || todayStr(),
+      kind: document.getElementById('cKind').value,
+      amount,
+      memo: document.getElementById('cMemo').value.trim()
+    }, ...prev];
+    lsSet('dog_costs', next);
+    const rFile = document.getElementById('cReceiptFile').files[0];
+    if (rFile) {
+      const rr = new FileReader();
+      rr.onload = async () => {
+        try {
+          await idbPut({
+            id: 'rec_cost_' + Date.now(),
+            pet: activePet,
+            kind: '기타',
+            date: document.getElementById('cDate').value || todayStr(),
+            clinic: '',
+            title: `[영수증] ${document.getElementById('cKind').value} ${fmtWon(amount)}`,
+            fileName: rFile.name,
+            mime: rFile.type || 'application/octet-stream',
+            dataUrl: rr.result
+          });
+          renderRecGrid();
+        } catch {}
+      };
+      rr.readAsDataURL(rFile);
+      document.getElementById('cReceiptFile').value = '';
+    }
+    document.getElementById('cAmount').value = '';
+    document.getElementById('cMemo').value = '';
+    closeModal('costModal');
+    renderCosts();
+    toast(`${fmtWon(amount)} 기록했어요`, () => { lsSet('dog_costs', prev); renderCosts(); toast('방금 기록을 되돌렸어요'); });
+  });
+
+  renderAll();
+})();
+</script>
+<script src="ads-config.js"></script>
+</body>
+</html>
