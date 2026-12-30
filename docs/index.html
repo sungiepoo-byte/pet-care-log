@@ -59,13 +59,14 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px;
+    flex-wrap: nowrap;
+    gap: 6px;
+    min-width: 0;
   }
   .brand {
-    font-size: 18px;
+    font-size: 15.5px;
     font-weight: 800;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.04em;
     color: var(--sage);
     white-space: nowrap;
     flex: 0 0 auto;
@@ -220,7 +221,8 @@
   .med-item {
     display: flex;
     align-items: center;
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 8px 10px;
     padding: 12px 14px;
     border-radius: 14px;
     border: 1.5px solid var(--line);
@@ -228,6 +230,8 @@
     cursor: pointer;
     min-height: 54px;
   }
+  .med-info { flex: 1 1 150px; min-width: 0; }
+  .med-ctrl { display: flex; align-items: center; gap: 6px; margin-left: auto; flex: 0 0 auto; }
   .med-item.done {
     background: var(--sage-soft);
     border-color: #B6D3C6;
@@ -528,11 +532,13 @@
   .undo-btn { border: none; background: var(--amber); color: #fff; font-size: 13px; font-weight: 800; padding: 6px 11px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
   .edit-ico { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper-soft); color: var(--sage); font-size: 13px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 
-  .date-nav { display: inline-flex; align-items: center; gap: 4px; background: var(--paper-soft); border: 1px solid var(--line); border-radius: 999px; padding: 3px 6px; }
-  .dn-btn { width: 28px; height: 28px; border-radius: 50%; border: none; background: var(--paper); color: var(--sage); font-size: 13px; font-weight: 900; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-  .dn-input { border: none; background: transparent; color: var(--text); font-family: inherit; font-size: 12px; font-weight: 800; width: 98px; text-align: center; min-height: 28px; padding: 0; }
-  .dn-today { border: none; background: var(--sage); color: #fff; font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 999px; cursor: pointer; display: none; }
-  .dn-today.show { display: inline-block; }
+  .date-nav { display: inline-flex; align-items: center; gap: 2px; background: var(--paper-soft); border: 1px solid var(--line); border-radius: 999px; padding: 2px 4px; flex: 0 0 auto; white-space: nowrap; }
+  .dn-btn { width: 23px; height: 24px; border-radius: 50%; border: none; background: var(--paper); color: var(--sage); font-size: 10px; font-weight: 900; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+  .dn-input { border: none; background: transparent; color: var(--text); font-family: inherit; font-size: 11.5px; font-weight: 800; width: 92px; text-align: center; min-height: 24px; padding: 0; }
+  .dn-today { border: none; background: var(--sage); color: #fff; font-size: 10px; font-weight: 800; padding: 4px 6px; border-radius: 999px; cursor: pointer; display: none; white-space: nowrap; flex: 0 0 auto; }
+  .dn-today.show { display: inline-flex; align-items: center; }
+  .pet-banner-actions { display: flex; flex-direction: column; gap: 6px; flex: 0 0 auto; }
+  .pet-banner-actions .btn-ghost { min-height: 32px; padding: 4px 10px; font-size: 12px; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -562,7 +568,10 @@
         <div class="pet-banner-name" id="petBannerName"></div>
         <div class="pet-banner-sub" id="petBannerSub"></div>
       </div>
-      <button type="button" class="btn-ghost" id="petPhotoEditBtn">사진 변경</button>
+      <div class="pet-banner-actions">
+        <button type="button" class="btn-ghost" id="petPhotoEditBtn">사진 변경</button>
+        <button type="button" class="btn-ghost" id="editCurPetBtn">✎ 정보 수정</button>
+      </div>
     </div>
     <div class="card">
       <div class="card-head">
@@ -708,17 +717,18 @@
   </div>
 </nav>
 
-<!-- ADD PET MODAL -->
+<!-- ADD / EDIT PET MODAL -->
 <div class="backdrop" id="petModal">
   <div class="sheet">
-    <h3>반려견 추가</h3>
+    <h3 id="petModalTitle">반려동물 추가</h3>
     <label class="field-lbl">이름</label>
-    <input type="text" class="input" id="newPetName" placeholder="예: 해피">
+    <input type="text" class="input" id="newPetName" placeholder="예: 해피, 보리">
     <label class="field-lbl">나이 (살)</label>
     <input type="number" class="input" id="newPetAge" placeholder="14">
     <label class="field-lbl">참고 메모 (질환 등)</label>
     <input type="text" class="input" id="newPetNote" placeholder="예: 심장약 하루 2회">
     <div class="sheet-actions">
+      <button type="button" class="btn-ghost" id="deletePetBtn" style="display:none;min-height:46px;color:#C0392B;border-color:#E6B0AA;">삭제</button>
       <button type="button" class="btn-ghost" data-close="petModal" style="flex:1;min-height:46px;">취소</button>
       <button type="button" class="btn-primary" id="savePetBtn" style="flex:1;">추가하기</button>
     </div>
@@ -1037,7 +1047,35 @@
         renderAll();
       });
     });
-    document.getElementById('openAddPetBtn').addEventListener('click', () => openModal('petModal'));
+    function openAddPetModal() {
+      window._editingPetId = null;
+      document.getElementById('petModalTitle').textContent = '반려동물 추가';
+      document.getElementById('savePetBtn').textContent = '추가하기';
+      document.getElementById('deletePetBtn').style.display = 'none';
+      document.getElementById('newPetName').value = '';
+      document.getElementById('newPetAge').value = '';
+      document.getElementById('newPetNote').value = '';
+      openModal('petModal');
+    }
+    function openEditPetModal(petId) {
+      const target = getPets().find(p => p.id === petId);
+      if (!target) return;
+      window._editingPetId = target.id;
+      document.getElementById('petModalTitle').textContent = '반려동물 정보 수정';
+      document.getElementById('savePetBtn').textContent = '저장하기';
+      document.getElementById('deletePetBtn').style.display = getPets().length > 1 ? 'inline-flex' : 'none';
+      document.getElementById('newPetName').value = target.name || '';
+      document.getElementById('newPetAge').value = target.age ?? '';
+      document.getElementById('newPetNote').value = target.note || '';
+      openModal('petModal');
+    }
+    window._openEditPetModal = openEditPetModal;
+    document.getElementById('openAddPetBtn').addEventListener('click', openAddPetModal);
+    const editBtnEl = document.getElementById('editCurPetBtn');
+    if (editBtnEl && !editBtnEl.dataset.bound) {
+      editBtnEl.dataset.bound = '1';
+      editBtnEl.addEventListener('click', () => openEditPetModal(activePet));
+    }
   }
 
   function medStateOf(checks, m) {
@@ -1441,17 +1479,70 @@
   document.getElementById('savePetBtn').addEventListener('click', () => {
     const name = document.getElementById('newPetName').value.trim();
     if (!name) return;
-    const pets = getPets();
+    const prevPets = getPets();
+    const pets = prevPets.map(p => ({ ...p }));
+    const ageVal = Number(document.getElementById('newPetAge').value);
+    const age = Number.isFinite(ageVal) && ageVal > 0 ? ageVal : 10;
+    const note = document.getElementById('newPetNote').value.trim();
+    if (window._editingPetId) {
+      const idx = pets.findIndex(p => p.id === window._editingPetId);
+      if (idx >= 0) {
+        pets[idx] = { ...pets[idx], name, age, note };
+        lsSet('dog_pets', pets);
+        closeModal('petModal');
+        renderAll();
+        toast(`${name} 정보를 수정했어요`, () => {
+          lsSet('dog_pets', prevPets);
+          renderAll();
+          toast('수정을 되돌렸어요');
+        });
+      }
+      window._editingPetId = null;
+      return;
+    }
     const id = 'pet_' + Date.now();
-    pets.push({ id, name, age: Number(document.getElementById('newPetAge').value) || 10, note: document.getElementById('newPetNote').value.trim() });
+    pets.push({ id, name, age, note });
     lsSet('dog_pets', pets);
+    const prevActive = activePet;
     activePet = id;
+    sessionStorage.setItem('dog_active_pet', activePet);
     document.getElementById('newPetName').value = '';
     document.getElementById('newPetAge').value = '';
     document.getElementById('newPetNote').value = '';
     closeModal('petModal');
     renderAll();
-    toast(`${name} 수첩을 만들었어요`);
+    toast(`${name} 수첩을 만들었어요`, () => {
+      lsSet('dog_pets', prevPets);
+      activePet = prevActive;
+      sessionStorage.setItem('dog_active_pet', activePet);
+      renderAll();
+      toast('추가를 되돌렸어요');
+    });
+  });
+
+  document.getElementById('deletePetBtn').addEventListener('click', () => {
+    if (!window._editingPetId) return;
+    const prevPets = getPets();
+    if (prevPets.length <= 1) {
+      toast('마지막 아이는 삭제할 수 없어요');
+      return;
+    }
+    const target = prevPets.find(p => p.id === window._editingPetId);
+    const nextPets = prevPets.filter(p => p.id !== window._editingPetId);
+    const prevActive = activePet;
+    lsSet('dog_pets', nextPets);
+    activePet = nextPets[0].id;
+    sessionStorage.setItem('dog_active_pet', activePet);
+    window._editingPetId = null;
+    closeModal('petModal');
+    renderAll();
+    toast(`${target ? target.name : '반려동물'} 수첩을 삭제했어요`, () => {
+      lsSet('dog_pets', prevPets);
+      activePet = prevActive;
+      sessionStorage.setItem('dog_active_pet', activePet);
+      renderAll();
+      toast('삭제를 되돌렸어요');
+    });
   });
 
   document.getElementById('saveMedBtn').addEventListener('click', () => {
@@ -1525,8 +1616,8 @@
     closeModal('vetLogModal');
     renderVetLogs();
     renderSummary();
-    toast('진료 기록을 저장했어요');
     if (window.onPetLogSavedForAds) window.onPetLogSavedForAds();
+    toast('진료 기록을 저장했어요');
   });
 
   document.getElementById('srrTapBtn').addEventListener('click', () => {
