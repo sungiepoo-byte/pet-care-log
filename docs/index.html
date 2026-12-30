@@ -2386,12 +2386,49 @@
     document.getElementById('lbTitle').textContent = `${rec.title || rec.kind}`;
     document.getElementById('lbMeta').textContent = `${rec.kind} · ${rec.date}${rec.clinic ? ' · ' + rec.clinic : ''}`;
     const body = document.getElementById('lbBody');
-    if ((rec.mime || '').startsWith('image/')) {
-      body.innerHTML = `<img src="${rec.dataUrl}" alt="${rec.title}">`;
-    } else {
-      body.innerHTML = `<div style="text-align:center;padding:24px;"><div style="font-size:18px;font-weight:800;margin-bottom:8px;">PDF 검사 문서</div><div style="font-size:14px;color:#B8C0CC;">아래 [공유 / 저장하기]를 눌러 원본 PDF를 열어 보세요.</div></div>`;
-    }
     document.getElementById('recLightbox').classList.add('show');
+    if ((rec.mime || '').startsWith('image/')) {
+      body.style.overflowY = 'auto';
+      body.style.display = 'flex';
+      body.style.alignItems = 'center';
+      body.style.justifyContent = 'center';
+      body.innerHTML = `<img src="${rec.dataUrl}" alt="${rec.title}" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;">`;
+      return;
+    }
+    // Render PDF pages directly inline using pdf.js (no need to tap Share just to read!)
+    body.style.overflowY = 'auto';
+    body.style.display = 'flex';
+    body.style.flexDirection = 'column';
+    body.style.alignItems = 'center';
+    body.style.justifyContent = 'flex-start';
+    body.innerHTML = `<div style="text-align:center;padding:28px;color:#E5E7EB;font-weight:700;">PDF 검사지를 불러오는 중...</div>`;
+    (async () => {
+      try {
+        await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+        const pdfjsLib = window.pdfjsLib;
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        const res = await fetch(rec.dataUrl);
+        const ab = await res.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: ab }).promise;
+        const maxPages = Math.min(pdf.numPages, 6);
+        body.innerHTML = `<div style="font-size:12px;color:#B8C0CC;margin:6px 0 8px;">총 ${pdf.numPages}쪽${pdf.numPages > 6 ? ' (앞 6쪽 미리보기)' : ''} · 위아래로 스크롤해 보세요</div>`;
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'width:100%;max-width:720px;display:flex;flex-direction:column;gap:12px;padding:0 10px 24px;';
+        body.appendChild(wrap);
+        for (let i = 1; i <= maxPages; i++) {
+          const page = await pdf.getPage(i);
+          const vp = page.getViewport({ scale: 1.6 });
+          const canvas = document.createElement('canvas');
+          canvas.width = vp.width;
+          canvas.height = vp.height;
+          canvas.style.cssText = 'width:100%;height:auto;background:#FFF;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,0.35);';
+          wrap.appendChild(canvas);
+          await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+        }
+      } catch (err) {
+        body.innerHTML = `<div style="text-align:center;padding:24px;"><div style="font-size:17px;font-weight:800;margin-bottom:8px;color:#FFF;">미리보기를 불러오지 못했어요</div><div style="font-size:13.5px;color:#B8C0CC;">인터넷 연결을 확인하거나 아래 [공유 / 저장하기]를 눌러 원본 PDF를 열어 보세요.</div></div>`;
+      }
+    })();
   }
 
   document.getElementById('recDate').value = todayStr();
