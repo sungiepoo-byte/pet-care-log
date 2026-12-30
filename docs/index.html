@@ -559,15 +559,15 @@
       </div>
     </div>
     <div class="pet-strip" id="petStrip"></div>
-    <div id="familySyncBar" style="margin-top:8px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-      <span id="familySyncStatus" style="font-weight:700;color:#eef2f7;">👨‍👩‍👧 가족 공동관리 (미연결)</span>
+    <div id="familySyncBar" style="margin-top:8px;padding:8px 12px;border-radius:12px;background:#EEF5F0;border:1.5px solid #B7D4C1;font-size:12.5px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+      <span id="familySyncStatus" style="font-weight:800;color:#1E4A36;letter-spacing:-0.2px;">👨‍👩‍👧 가족 공동관리 · 미연결</span>
       <div id="familySyncBtns" style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button type="button" id="famToggleBtn" style="padding:4px 9px;border-radius:8px;border:1px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.14);color:#fff;font-size:11.5px;font-weight:700;cursor:pointer;">연결</button>
+        <button type="button" id="famToggleBtn" style="padding:5px 12px;border-radius:8px;border:none;background:#1E503B;color:#fff;font-size:12px;font-weight:800;cursor:pointer;">연결하기</button>
       </div>
     </div>
-    <div id="familySyncForm" style="display:none;margin-top:6px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.1);gap:6px;align-items:center;flex-wrap:wrap;">
-      <input type="text" id="famRoomInput" placeholder="가족 코드 (예: meongi-2026)" style="flex:1;min-width:140px;padding:6px 9px;border-radius:8px;border:1px solid rgba(255,255,255,0.28);background:#fff;color:#111;font-size:12.5px;">
-      <button type="button" id="famConnectBtn" style="padding:6px 12px;border-radius:8px;border:none;background:#16a34a;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">연결 · 동기화</button>
+    <div id="familySyncForm" style="display:none;margin-top:6px;padding:9px 11px;border-radius:12px;background:#FFFFFF;border:1.5px solid #B7D4C1;gap:6px;align-items:center;flex-wrap:wrap;">
+      <input type="text" id="famRoomInput" placeholder="가족 코드 입력 (예: meongi-2026)" style="flex:1;min-width:150px;padding:8px 10px;border-radius:8px;border:1.5px solid #CBD5E1;background:#FFFFFF;color:#111827;font-size:13px;font-weight:600;">
+      <button type="button" id="famConnectBtn" style="padding:8px 13px;border-radius:8px;border:none;background:#16A34A;color:#FFFFFF;font-size:12.5px;font-weight:800;cursor:pointer;">연결 · 동기화</button>
     </div>
   </div>
 </header>
@@ -3237,11 +3237,12 @@
     const btns = document.getElementById('familySyncBtns');
     if (!st || !btns) return;
     if (room) {
+      st.style.color = '#14532D';
       st.textContent = `🟢 가족 공동관리 · ${room}`;
       btns.innerHTML = `
-        <button type="button" id="famSyncNowBtn" style="padding:4px 9px;border-radius:8px;border:1px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.16);color:#fff;font-size:11.5px;font-weight:700;cursor:pointer;">🔄 동기화</button>
-        <button type="button" id="famShareBtn" style="padding:4px 9px;border-radius:8px;border:1px solid rgba(255,255,255,0.3);background:#2563eb;color:#fff;font-size:11.5px;font-weight:700;cursor:pointer;">초대 링크</button>
-        <button type="button" id="famLeaveBtn" style="padding:4px 8px;border-radius:8px;border:1px solid rgba(255,255,255,0.22);background:transparent;color:#fca5a5;font-size:11.5px;font-weight:700;cursor:pointer;">해제</button>
+        <button type="button" id="famSyncNowBtn" style="padding:5px 10px;border-radius:8px;border:1px solid #86EFAC;background:#DCFCE7;color:#166534;font-size:11.5px;font-weight:800;cursor:pointer;">🔄 동기화</button>
+        <button type="button" id="famShareBtn" style="padding:5px 10px;border-radius:8px;border:none;background:#2563EB;color:#FFFFFF;font-size:11.5px;font-weight:800;cursor:pointer;">초대 링크</button>
+        <button type="button" id="famLeaveBtn" style="padding:5px 9px;border-radius:8px;border:1px solid #FCA5A5;background:#FEF2F2;color:#B91C1C;font-size:11.5px;font-weight:800;cursor:pointer;">해제</button>
       `;
       document.getElementById('famSyncNowBtn').onclick = () => famPullAndMerge(room, true);
       document.getElementById('famShareBtn').onclick = async () => {
@@ -3259,11 +3260,16 @@
         toast('가족 공동관리 연결을 해제했어요');
       };
     } else {
-      st.textContent = '👨‍👩‍👧 가족 공동관리 (미연결)';
-      btns.innerHTML = `<button type="button" id="famToggleBtn" style="padding:4px 9px;border-radius:8px;border:1px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.16);color:#fff;font-size:11.5px;font-weight:700;cursor:pointer;">연결</button>`;
+      st.style.color = '#1E4A36';
+      st.textContent = '👨‍👩‍👧 가족 공동관리 · 미연결';
+      btns.innerHTML = `<button type="button" id="famToggleBtn" style="padding:5px 12px;border-radius:8px;border:none;background:#1E503B;color:#FFFFFF;font-size:12px;font-weight:800;cursor:pointer;">연결하기</button>`;
       document.getElementById('famToggleBtn').onclick = () => {
         const f = document.getElementById('familySyncForm');
         f.style.display = f.style.display === 'flex' ? 'none' : 'flex';
+        if (f.style.display === 'flex') {
+          const inp = document.getElementById('famRoomInput');
+          if (inp) setTimeout(() => inp.focus(), 50);
+        }
       };
     }
   }
