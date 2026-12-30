@@ -221,20 +221,20 @@
   .med-item {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 8px 10px;
-    padding: 12px 14px;
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: 10px 12px;
     border-radius: 14px;
     border: 1.5px solid var(--line);
     background: var(--paper);
-    cursor: pointer;
-    min-height: 54px;
+    cursor: default;
+    min-height: 52px;
   }
-  .med-info { flex: 1 1 150px; min-width: 0; }
-  .med-ctrl { display: flex; align-items: center; gap: 6px; margin-left: auto; flex: 0 0 auto; }
-  .med-item.stack { flex-direction: column; align-items: stretch; gap: 8px; }
+  .med-info { flex: 1 1 auto; min-width: 0; }
+  .med-ctrl { display: flex; align-items: center; gap: 5px; margin-left: auto; flex: 0 0 auto; }
+  .med-item.stack { flex-direction: column; align-items: stretch; gap: 6px; }
   .med-item.stack .med-info { flex: none; width: 100%; }
-  .med-item.stack .med-ctrl { width: 100%; justify-content: flex-end; margin-left: 0; }
+  .med-item.stack .med-ctrl { width: 100%; justify-content: space-between; margin-left: 0; }
   .med-item.done {
     background: var(--sage-soft);
     border-color: #B6D3C6;
@@ -1114,9 +1114,9 @@
     const list = document.getElementById('medList');
     list.innerHTML = meds.map(m => {
       const st = medStateOf(checks, m);
-      const isStack = st.isCount || (m.name && m.name.length >= 12);
+      const isStack = st.isCount;
       return `
-        <div class="med-item ${st.done ? 'done' : ''} ${isStack ? 'stack' : ''}" data-med="${m.id}" style="cursor:default;">
+        <div class="med-item ${st.done ? 'done' : ''} ${isStack ? 'stack' : ''}" data-med="${m.id}">
           <div class="med-info">
             <div class="med-name">${m.name}</div>
             <div class="med-meta">${m.kind} · ${m.time || '수시'}${m.dose ? ' · ' + m.dose : ''}${m.days != null && m.days !== '' ? `<span class="stock-pill ${Number(m.days) <= 5 ? 'low' : ''}">${Number(m.days) <= 5 ? '재고 주의 ' : ''}${m.days}일분</span>` : ''}</div>
@@ -1129,11 +1129,15 @@
                 <span class="cnt-val">${st.count}/${st.goal}회</span>
                 <button type="button" class="cnt-btn" data-inc-med="${m.id}" aria-label="1회 추가">+</button>
               </div>
+              <div style="display:flex;align-items:center;gap:4px;">
+                <button type="button" class="edit-ico" data-edit-med="${m.id}" title="수정">✎</button>
+                <button type="button" class="del-x" data-del-med="${m.id}" title="삭제">×</button>
+              </div>
             ` : `
               <button type="button" class="done-btn ${st.done ? 'on' : ''}" data-tog-med="${m.id}">${st.done ? '완료 ✓' : '완료'}</button>
+              <button type="button" class="edit-ico" data-edit-med="${m.id}" title="수정">✎</button>
+              <button type="button" class="del-x" data-del-med="${m.id}" title="삭제">×</button>
             `}
-            <button type="button" class="edit-ico" data-edit-med="${m.id}" title="수정">✎</button>
-            <button type="button" class="del-x" data-del-med="${m.id}" title="삭제">×</button>
           </div>
         </div>
       `;
@@ -1289,12 +1293,28 @@
           <span class="badge ${n.type === 'symptom' ? 'rose' : 'sage'}">${TYPE_LABELS[n.type] || n.type}${n.tag ? ' · ' + n.tag : ''}</span>
           <div style="display:flex;align-items:center;gap:6px;">
             <span class="entry-date">${n.time}</span>
+            <button type="button" class="edit-ico" data-edit-note="${n.id}" title="수정" style="width:28px;height:28px;font-size:13px;">✎</button>
             <button type="button" class="btn-danger" data-del-note="${n.id}">삭제</button>
           </div>
         </div>
         <div class="entry-body">${n.body}</div>
       </div>
     `).join('');
+    box.querySelectorAll('[data-edit-note]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const note = getNotes().find(x => x.id === btn.dataset.editNote);
+        if (!note) return;
+        window._editingNoteId = note.id;
+        document.getElementById('noteType').value = note.type || 'symptom';
+        document.getElementById('noteTag').value = note.tag || '';
+        document.getElementById('noteBody').value = note.body || '';
+        const sb = document.getElementById('saveNoteBtn');
+        sb.textContent = '수정 저장';
+        document.getElementById('noteBody').focus();
+        document.getElementById('noteBody').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        toast('내용을 고친 뒤 [수정 저장]을 눌러 주세요');
+      });
+    });
     box.querySelectorAll('[data-del-note]').forEach(btn => {
       btn.addEventListener('click', () => {
         const prev = getNotes();
@@ -1672,8 +1692,30 @@
   document.getElementById('saveNoteBtn').addEventListener('click', () => {
     const body = document.getElementById('noteBody').value.trim();
     if (!body) return toast('내용을 적어 주세요');
+    const prev = getNotes();
+    const notes = prev.slice();
+    const editId = window._editingNoteId;
+    if (editId) {
+      const idx = notes.findIndex(x => x.id === editId);
+      if (idx !== -1) {
+        notes[idx] = {
+          ...notes[idx],
+          type: document.getElementById('noteType').value,
+          tag: document.getElementById('noteTag').value.trim(),
+          body
+        };
+      }
+      window._editingNoteId = null;
+      document.getElementById('saveNoteBtn').textContent = '오늘 수첩에 적기';
+      lsSet('dog_notes', notes);
+      document.getElementById('noteBody').value = '';
+      document.getElementById('noteTag').value = '';
+      renderTodayNotes();
+      renderSummary();
+      toast('메모를 수정했어요', () => { lsSet('dog_notes', prev); renderTodayNotes(); renderSummary(); toast('이전 내용으로 되돌렸어요'); });
+      return;
+    }
     const now = new Date();
-    const notes = getNotes();
     notes.unshift({
       id: 'n_' + Date.now(),
       pet: activePet,
