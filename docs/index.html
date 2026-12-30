@@ -695,6 +695,23 @@
       </div>
       <div id="vetLogsList"></div>
     </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">병원비 · 약값 가계부</h2>
+        <button type="button" class="btn-ghost" id="openAddCostBtnVet">+ 비용만 추가</button>
+      </div>
+      <div class="summary-grid" id="costStatsVet"></div>
+      <div style="display:flex;gap:8px;margin:0 0 8px;">
+        <label class="link-btn ai" style="margin:0;flex:1;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;">
+          <span>🧾 영수증 자동 인식</span>
+          <input type="file" id="receiptOcrFileInputVet" accept="image/*,application/pdf" style="display:none;">
+        </label>
+        <button type="button" class="link-btn" id="openPaySmsBtnVet" style="margin:0;flex:1;border:none;cursor:pointer;font-size:13px;">📋 결제 문자 붙여넣기</button>
+      </div>
+      <div id="receiptOcrStatusVet" class="sub-note" style="margin:0 0 8px;min-height:14px;font-weight:700;color:var(--sage-dark);"></div>
+      <div id="costListVet"></div>
+    </div>
   </section>
 
   <!-- TAB 3: SUMMARY & SHARE -->
@@ -716,11 +733,14 @@
         <button type="button" class="btn-ghost" id="openAddCostBtn">+ 비용만 추가</button>
       </div>
       <div class="summary-grid" id="costStats"></div>
-      <label class="link-btn ai" style="margin:0 0 10px;display:flex;align-items:center;justify-content:center;cursor:pointer;">
-        <span>🧾 영수증 · 진료비 내역서 자동 인식</span>
-        <input type="file" id="receiptOcrFileInput" accept="image/*,application/pdf" style="display:none;">
-      </label>
-      <div id="receiptOcrStatus" class="sub-note" style="margin:-4px 0 8px;min-height:14px;font-weight:700;color:var(--sage-dark);"></div>
+      <div style="display:flex;gap:8px;margin:0 0 8px;">
+        <label class="link-btn ai" style="margin:0;flex:1;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;">
+          <span>🧾 영수증 자동 인식</span>
+          <input type="file" id="receiptOcrFileInput" accept="image/*,application/pdf" style="display:none;">
+        </label>
+        <button type="button" class="link-btn" id="openPaySmsBtn" style="margin:0;flex:1;border:none;cursor:pointer;font-size:13px;">📋 결제 문자 붙여넣기</button>
+      </div>
+      <div id="receiptOcrStatus" class="sub-note" style="margin:0 0 8px;min-height:14px;font-weight:700;color:var(--sage-dark);"></div>
       <div id="costList"></div>
     </div>
     <div class="card">
@@ -958,6 +978,19 @@
     <div class="sheet-actions">
       <button type="button" class="btn-ghost" data-close="costModal" style="flex:1;min-height:46px;">취소</button>
       <button type="button" class="btn-primary" id="saveCostBtn" style="flex:1;">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAYMENT SMS / NOTIFICATION PASTE MODAL -->
+<div class="backdrop" id="paySmsModal">
+  <div class="sheet">
+    <h3>결제 문자 · 알림 자동 등록</h3>
+    <p class="sub-note" style="margin-bottom:8px;">삼성페이 · 네이버페이 · 카드 승인 문자나 알림 문구를 그대로 붙여넣으면 <b>날짜 · 금액 · 병원명 · 구분</b>을 자동으로 뽑아 입력창에 채워 드려요!</p>
+    <textarea id="paySmsText" placeholder="예: [신한카드] 12/30 14:20 승인 85,000원 ○○동물의료센터 일시불&#10;또는: 네이버페이 결제완료 42,000원 ○○동물약국"></textarea>
+    <div class="sheet-actions">
+      <button type="button" class="btn-ghost" data-close="paySmsModal" style="flex:1;min-height:46px;">취소</button>
+      <button type="button" class="btn-primary" id="parsePaySmsBtn" style="flex:1;">내용 자동 추출</button>
     </div>
   </div>
 </div>
@@ -2524,9 +2557,6 @@
   }
 
   function renderCosts() {
-    const statsEl = document.getElementById('costStats');
-    const listEl = document.getElementById('costList');
-    if (!statsEl || !listEl) return;
     const all = allCostRows();
     const ym = todayStr().slice(0, 7);
     const yr = todayStr().slice(0, 4);
@@ -2534,35 +2564,111 @@
     const petYear  = all.filter(r => r.pet === activePet && (r.date || '').startsWith(yr)).reduce((s, r) => s + r.amount, 0);
     const allMonth = all.filter(r => (r.date || '').startsWith(ym)).reduce((s, r) => s + r.amount, 0);
 
-    statsEl.innerHTML = `
+    const statsHtml = `
       <div class="stat-tile"><div class="stat-val" style="font-size:15px;">${fmtWon(petMonth)}</div><div class="stat-lbl">이번 달 (현재 아이)</div></div>
       <div class="stat-tile"><div class="stat-val" style="font-size:15px;">${fmtWon(petYear)}</div><div class="stat-lbl">올해 누적 (현재 아이)</div></div>
       <div class="stat-tile"><div class="stat-val" style="font-size:15px;color:var(--amber);">${fmtWon(allMonth)}</div><div class="stat-lbl">이번 달 (전체 합계)</div></div>
     `;
     const petRows = all.filter(r => r.pet === activePet);
-    if (!petRows.length) {
-      listEl.innerHTML = '<div class="empty">아직 기록된 병원비·약값이 없어요.</div>';
-      return;
-    }
-    listEl.innerHTML = petRows.slice(0, 15).map(r => `
-      <div class="entry">
-        <div class="entry-top">
-          <span class="badge">${r.kind} · ${fmtWon(r.amount)}</span>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <span class="entry-date">${r.date}</span>
-            ${r.src === 'c' ? `<button type="button" class="del-x" data-del-cost="${r.id}" title="삭제">×</button>` : ''}
+    const listHtml = !petRows.length
+      ? '<div class="empty">아직 기록된 병원비·약값이 없어요.</div>'
+      : petRows.slice(0, 15).map(r => `
+        <div class="entry">
+          <div class="entry-top">
+            <span class="badge">${r.kind} · ${fmtWon(r.amount)}</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="entry-date">${r.date}</span>
+              ${r.src === 'c' ? `<button type="button" class="del-x" data-del-cost="${r.id}" title="삭제">×</button>` : ''}
+            </div>
           </div>
+          <div class="entry-body" style="font-size:13.5px;">${r.memo || '-'}</div>
         </div>
-        <div class="entry-body" style="font-size:13.5px;">${r.memo || '-'}</div>
-      </div>
-    `).join('');
-    listEl.querySelectorAll('[data-del-cost]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const prev = getCosts();
-        lsSet('dog_costs', prev.filter(x => x.id !== btn.dataset.delCost));
-        renderCosts();
-        toast('비용 기록을 지웠어요', () => { lsSet('dog_costs', prev); renderCosts(); toast('비용 기록을 복구했어요'); });
+      `).join('');
+
+    [['costStats', 'costList'], ['costStatsVet', 'costListVet']].forEach(([sId, lId]) => {
+      const sEl = document.getElementById(sId);
+      const lEl = document.getElementById(lId);
+      if (sEl) sEl.innerHTML = statsHtml;
+      if (lEl) {
+        lEl.innerHTML = listHtml;
+        lEl.querySelectorAll('[data-del-cost]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const prev = getCosts();
+            lsSet('dog_costs', prev.filter(x => x.id !== btn.dataset.delCost));
+            renderCosts();
+            toast('비용 기록을 지웠어요', () => { lsSet('dog_costs', prev); renderCosts(); toast('비용 기록을 복구했어요'); });
+          });
+        });
+      }
+    });
+  }
+
+  // Mirror receipt OCR & payment SMS handlers for both Summary & Vet tabs
+  ['receiptOcrFileInputVet'].forEach(id => {
+    const inp = document.getElementById(id);
+    if (inp) {
+      inp.addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const st = document.getElementById('receiptOcrStatusVet');
+        try {
+          const text = await extractTextFromFile(file, 'kor+eng', msg => { if (st) st.textContent = msg; });
+          const parsed = parseReceiptFromText(text);
+          document.getElementById('cDate').value = parsed.date;
+          document.getElementById('cKind').value = parsed.kind;
+          document.getElementById('cAmount').value = parsed.amount;
+          document.getElementById('cMemo').value = parsed.memo;
+          if (st) st.textContent = parsed.amount ? `✓ ${Number(parsed.amount).toLocaleString()}원 인식 완료! 확인 후 저장해 주세요.` : '금액을 찾지 못했어요. 직접 입력해 주세요.';
+          openModal('costModal');
+          toast('영수증 내용을 채워 두었어요! 확인 후 저장하세요.');
+        } catch (err) {
+          if (st) st.textContent = '영수증 인식 오류: ' + (err.message || '다시 시도해 주세요.');
+        }
+        e.target.value = '';
       });
+    }
+  });
+
+  const openCostVet = document.getElementById('openAddCostBtnVet');
+  if (openCostVet) openCostVet.addEventListener('click', () => openModal('costModal'));
+  ['openPaySmsBtn', 'openPaySmsBtnVet'].forEach(id => {
+    const b = document.getElementById(id);
+    if (b) b.addEventListener('click', () => {
+      document.getElementById('paySmsText').value = '';
+      openModal('paySmsModal');
+      setTimeout(() => document.getElementById('paySmsText').focus(), 120);
+    });
+  });
+
+  const parsePayBtn = document.getElementById('parsePaySmsBtn');
+  if (parsePayBtn) {
+    parsePayBtn.addEventListener('click', () => {
+      const raw = (document.getElementById('paySmsText').value || '').trim();
+      if (!raw) return toast('결제 문자나 알림 문구를 붙여넣어 주세요');
+      const parsed = parseReceiptFromText(raw);
+      // Also support MM/DD without year (e.g. "12/30 14:20")
+      if (parsed.date === todayStr()) {
+        const md = raw.match(/(?<!\d)(\d{1,2})[./월\-]\s*(\d{1,2})(?!\d)/);
+        if (md) {
+          const yr = todayStr().slice(0, 4);
+          parsed.date = `${yr}-${md[1].padStart(2,'0')}-${md[2].padStart(2,'0')}`;
+        }
+      }
+      // Clean memo: strip [card name], date, time, amount, 승인, 일시불, etc.
+      const cleaned = raw
+        .replace(/\[[^\]]*\]/g, ' ')
+        .replace(/Web발신|승인|취소|일시불|\d+개월|결제완료|네이버페이|삼성페이|카카오페이/g, ' ')
+        .replace(/20\d{2}[./\-년]\s*\d{1,2}[./\-월]\s*\d{1,2}일?/g, ' ')
+        .replace(/\d{1,2}[./]\d{1,2}\s+\d{1,2}:\d{2}/g, ' ')
+        .replace(/\d{1,3}(?:,\d{3})+\s*원?/g, ' ')
+        .replace(/\s+/g, ' ').trim();
+      document.getElementById('cDate').value = parsed.date;
+      document.getElementById('cKind').value = parsed.kind;
+      document.getElementById('cAmount').value = parsed.amount;
+      document.getElementById('cMemo').value = (parsed.memo || cleaned).slice(0, 50);
+      closeModal('paySmsModal');
+      openModal('costModal');
+      toast(parsed.amount ? `${Number(parsed.amount).toLocaleString()}원 추출 완료! 확인 후 저장하세요.` : '금액을 찾지 못했어요. 직접 확인해 주세요.');
     });
   }
 
