@@ -30,6 +30,8 @@
     font-family: var(--font-sans);
     min-height: 100%;
     overflow-x: hidden;
+    word-break: keep-all;
+    overflow-wrap: break-word;
   }
   body {
     padding-bottom: calc(92px + env(safe-area-inset-bottom));
@@ -523,12 +525,14 @@
   .del-x { width: 28px; height: 28px; border-radius: 8px; border: none; background: transparent; color: #A69B8E; font-size: 16px; font-weight: 700; cursor: pointer; }
 
   .pet-avatar-sm { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 1.5px solid rgba(255,255,255,0.8); flex: 0 0 auto; background: var(--paper-soft); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; }
-  .pet-banner { display: flex; align-items: center; gap: 14px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px; box-shadow: var(--shadow); }
-  .pet-photo-btn { width: 64px; height: 64px; border-radius: 50%; border: 2px dashed var(--sage); background: var(--sage-soft); color: var(--sage); padding: 0; overflow: hidden; flex: 0 0 auto; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; line-height: 1.2; position: relative; }
+  .pet-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px; box-shadow: var(--shadow); }
+  .pet-photo-btn { width: 58px; height: 58px; border-radius: 50%; border: 2px dashed var(--sage); background: var(--sage-soft); color: var(--sage); padding: 0; overflow: hidden; flex: 0 0 auto; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; line-height: 1.2; position: relative; }
   .pet-photo-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .pet-banner-info { flex: 1; min-width: 0; }
-  .pet-banner-name { font-size: 18px; font-weight: 800; color: var(--text); }
-  .pet-banner-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .pet-banner-info { flex: 1; min-width: 160px; }
+  .pet-banner-name { font-size: 18px; font-weight: 800; color: var(--text); display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; line-height: 1.3; }
+  .pet-banner-sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+  .pet-banner-actions { display: flex; flex-direction: row; gap: 8px; width: 100%; padding-top: 2px; }
+  .pet-banner-actions .btn-ghost { flex: 1; min-height: 36px; padding: 6px 10px; font-size: 12.5px; white-space: nowrap; }
 
   .toast.with-undo { display: flex; align-items: center; gap: 12px; pointer-events: auto; max-width: 92vw; }
   .undo-btn { border: none; background: var(--amber); color: #fff; font-size: 13px; font-weight: 800; padding: 6px 11px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
@@ -539,8 +543,6 @@
   .dn-input { border: none; background: transparent; color: var(--text); font-family: inherit; font-size: 11.5px; font-weight: 800; width: 92px; text-align: center; min-height: 24px; padding: 0; }
   .dn-today { border: none; background: var(--sage); color: #fff; font-size: 10px; font-weight: 800; padding: 4px 6px; border-radius: 999px; cursor: pointer; display: none; white-space: nowrap; flex: 0 0 auto; }
   .dn-today.show { display: inline-flex; align-items: center; }
-  .pet-banner-actions { display: flex; flex-direction: column; gap: 6px; flex: 0 0 auto; }
-  .pet-banner-actions .btn-ghost { min-height: 32px; padding: 4px 10px; font-size: 12px; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -1140,7 +1142,7 @@
     const pBtn = document.getElementById('petPhotoBtn');
     if (pBtn) pBtn.innerHTML = curPh ? `<img src="${curPh}" alt="${curPet.name}">` : `<span>사진<br>추가</span>`;
     const pn = document.getElementById('petBannerName');
-    if (pn) pn.textContent = `${curPet.name} (${getPetAgeLabel(curPet)})`;
+    if (pn) pn.innerHTML = `<span>${curPet.name}</span><span style="font-size:13px;font-weight:700;color:var(--sage);background:var(--sage-soft);padding:2px 8px;border-radius:999px;white-space:nowrap;">${getPetAgeLabel(curPet)}</span>`;
     const ps = document.getElementById('petBannerSub');
     if (ps) ps.textContent = curPet.note || '사진 버튼을 눌러 귀여운 얼굴을 넣어 보세요';
 
