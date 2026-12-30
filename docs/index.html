@@ -1144,7 +1144,28 @@
     const pn = document.getElementById('petBannerName');
     if (pn) pn.innerHTML = `<span>${curPet.name}</span><span style="font-size:13px;font-weight:700;color:var(--sage);background:var(--sage-soft);padding:2px 8px;border-radius:999px;white-space:nowrap;">${getPetAgeLabel(curPet)}</span>`;
     const ps = document.getElementById('petBannerSub');
-    if (ps) ps.textContent = curPet.note || '사진 버튼을 눌러 귀여운 얼굴을 넣어 보세요';
+    if (ps) {
+      const rawNote = (curPet.note || '').trim();
+      const isOldDefault = !rawNote || /상단 \[\+ 추가\]로/.test(rawNote);
+      if (!isOldDefault) {
+        ps.textContent = rawNote;
+      } else if (!curPh) {
+        ps.textContent = '사진을 눌러 귀여운 얼굴을 넣어 보세요';
+      } else {
+        const medsNow = getMeds().filter(m => m.pet === activePet);
+        if (!medsNow.length) {
+          ps.textContent = '오늘 컨디션과 돌봄 메모를 기록해 보세요';
+        } else {
+          const chks = getChecks(activePet, activeDate);
+          const doneN = medsNow.filter(m => {
+            const target = Number(m.target || m.goal || 1);
+            const v = chks[m.id];
+            return target > 1 ? Number(v || 0) >= target : !!v;
+          }).length;
+          ps.textContent = `오늘 케어 ${doneN}/${medsNow.length} 완료 · ${doneN === medsNow.length ? '오늘 몫 다 챙겼어요!' : '차근차근 챙겨 볼까요?'}`;
+        }
+      }
+    }
 
     strip.querySelectorAll('.pet-chip').forEach(btn => {
       btn.addEventListener('click', () => {
