@@ -679,12 +679,24 @@
         <div class="ana-row"><label>PCV/HCT (빈혈, %)</label><input type="number" step="0.1" id="labPcv" placeholder="37 ~ 55"></div>
         <div class="ana-row"><label>ALB (알부민, g/dL)</label><input type="number" step="0.01" id="labAlb" placeholder="2.3 ~ 4.0"></div>
         <div class="ana-row"><label>GLU (혈당, mg/dL)</label><input type="number" step="1" id="labGlu" placeholder="74 ~ 143"></div>
+        <div class="ana-row"><label>PHOS (인/신장, mg/dL)</label><input type="number" step="0.1" id="labPhos" placeholder="2.5 ~ 6.0"></div>
+        <div class="ana-row"><label>TBIL (빌리루빈/간, mg/dL)</label><input type="number" step="0.01" id="labTbil" placeholder="0.0 ~ 0.9"></div>
+        <div class="ana-row"><label>GGT (담도/간, U/L)</label><input type="number" step="1" id="labGgt" placeholder="0 ~ 11"></div>
+        <div class="ana-row"><label>TP (총단백, g/dL)</label><input type="number" step="0.1" id="labTp" placeholder="5.2 ~ 8.2"></div>
+        <div class="ana-row"><label>CHOL (콜레스테롤, mg/dL)</label><input type="number" step="1" id="labChol" placeholder="110 ~ 320"></div>
+        <div class="ana-row"><label>WBC (백혈구/염증, K/µL)</label><input type="number" step="0.1" id="labWbc" placeholder="5.5 ~ 16.9"></div>
+        <div class="ana-row"><label>PLT (혈소판, K/µL)</label><input type="number" step="1" id="labPlt" placeholder="175 ~ 500"></div>
+        <div class="ana-row"><label>K (칼륨/전해질, mmol/L)</label><input type="number" step="0.1" id="labK" placeholder="3.5 ~ 5.8"></div>
       </div>
       <button type="button" class="btn-primary" id="runLabAnaBtn" style="margin-top:10px;">수치 분석 & 주의사항 보기</button>
-      <label class="link-btn ai" style="display:flex;align-items:center;justify-content:center;cursor:pointer;">
-        <span>📷 검사지 사진 · PDF 자동 인식 (수치 자동 입력)</span>
+      <label class="link-btn ai" style="display:flex;align-items:center;justify-content:center;cursor:pointer;white-space:nowrap;font-size:13.5px;">
+        <span>📷 사진 · PDF 자동 인식 (수치 입력)</span>
         <input type="file" id="labOcrFileInput" accept="image/*,application/pdf" style="display:none;">
       </label>
+      <div style="margin-top:8px;display:flex;gap:6px;align-items:center;">
+        <select id="labSavedRecSelect" style="flex:1;min-width:0;min-height:42px;"></select>
+        <button type="button" class="btn-ghost" id="runLabFromSavedBtn" style="min-height:42px;white-space:nowrap;flex:0 0 auto;">저장 파일 분석</button>
+      </div>
       <div id="labOcrStatus" class="sub-note" style="margin:6px 0 0;min-height:16px;font-weight:700;color:var(--sage-dark);"></div>
       <div class="ana-result" id="labAnaResult"></div>
     </div>
@@ -2001,7 +2013,15 @@
     { id: 'labAlp',  name: 'ALP (간/담도)',      min: 23,  max: 212, unit: 'U/L',   hi: '담도·간·부신(쿠싱)·스테로이드 영향 가능성', lo: '' },
     { id: 'labPcv',  name: 'PCV/HCT (적혈구)',   min: 37,  max: 55,  unit: '%',     hi: '탈수(혈액 농축) 가능성 — 음수량 체크', lo: '빈혈 주의! 잇몸 창백·무기력·호흡수 상승 관찰 필요' },
     { id: 'labAlb',  name: 'ALB (알부민)',       min: 2.3, max: 4.0, unit: 'g/dL',  hi: '탈수 가능성', lo: '영양 저하·신장/장 단백 소실 주의' },
-    { id: 'labGlu',  name: 'GLU (혈당)',         min: 74,  max: 143, unit: 'mg/dL', hi: '스트레스성 고혈당 또는 당뇨 확인 필요', lo: '저혈당 주의 — 기력 저하·떨림 시 즉시 병원' }
+    { id: 'labGlu',  name: 'GLU (혈당)',         min: 74,  max: 143, unit: 'mg/dL', hi: '스트레스성 고혈당 또는 당뇨 확인 필요', lo: '저혈당 주의 — 기력 저하·떨림 시 즉시 병원' },
+    { id: 'labPhos', name: 'PHOS (인/신장)',     min: 2.5, max: 6.0, unit: 'mg/dL', hi: '신장질환 진행 신호 — 인 제한 신장식/인흡착제 상담 권장', lo: '영양 불균형·전해질 체크' },
+    { id: 'labTbil', name: 'TBIL (총빌리루빈)',  min: 0.0, max: 0.9, unit: 'mg/dL', hi: '간·담도 막힘 또는 용혈 주의 (잇몸·눈 황달 확인)', lo: '' },
+    { id: 'labGgt',  name: 'GGT (담도/간)',      min: 0,   max: 11,  unit: 'U/L',   hi: '담낭·담도계 부담·간 손상 가능성', lo: '' },
+    { id: 'labTp',   name: 'TP (총단백)',        min: 5.2, max: 8.2, unit: 'g/dL',  hi: '탈수·만성 염증 가능성', lo: '단백 소실·간/영양 저하 가능성' },
+    { id: 'labChol', name: 'CHOL (콜레스테롤)',  min: 110, max: 320, unit: 'mg/dL', hi: '갑상선저하·쿠싱·췌장염·담도계 이상 가능성', lo: '간 기능 저하·영양 부족 가능성' },
+    { id: 'labWbc',  name: 'WBC (백혈구/염증)',  min: 5.5, max: 16.9, unit: 'K/µL', hi: '감염·염증·스트레스 반응 가능성', lo: '면역력 저하·항암제/골수 영향 주의' },
+    { id: 'labPlt',  name: 'PLT (혈소판)',       min: 175, max: 500, unit: 'K/µL',  hi: '염증 반응·철분 부족 가능성', lo: '출혈 위험 주의! 멍·잇몸 출혈 확인 필수' },
+    { id: 'labK',    name: 'K (칼륨/전해질)',    min: 3.5, max: 5.8, unit: 'mmol/L', hi: '심장 부정맥 위험·신장 배설 저하 주의', lo: '탈수·구토/설사·신장병으로 저칼륨 가능 — 무기력 관찰' }
   ];
   function runLabAnalysis() {
     const out = document.getElementById('labAnaResult');
@@ -2123,7 +2143,15 @@
       { id: 'labAlp',  re: /(?:^|[^A-Za-z])(?:ALP|ALKP|ALK-?P)(?:[^A-Za-z]|$)/i, min: 1,   max: 10000 },
       { id: 'labPcv',  re: /(?:^|[^A-Za-z])(?:PCV|HCT)(?:[^A-Za-z]|$)/i, min: 5,   max: 85 },
       { id: 'labAlb',  re: /(?:^|[^A-Za-z])(?:ALB|ALBUMIN|알부민)(?:[^A-Za-z]|$)/i, min: 0.5, max: 8 },
-      { id: 'labGlu',  re: /(?:^|[^A-Za-z])(?:GLU|GLUCOSE|혈당)(?:[^A-Za-z]|$)/i, min: 10,  max: 900 }
+      { id: 'labGlu',  re: /(?:^|[^A-Za-z])(?:GLU|GLUCOSE|혈당)(?:[^A-Za-z]|$)/i, min: 10,  max: 900 },
+      { id: 'labPhos', re: /(?:^|[^A-Za-z])(?:PHOS|PHOSPHORUS|IP)(?:[^A-Za-z]|$)/i, min: 0.5, max: 25 },
+      { id: 'labTbil', re: /(?:^|[^A-Za-z])(?:TBIL|T-?BIL|BILIRUBIN|빌리루빈)(?:[^A-Za-z]|$)/i, min: 0.01, max: 30 },
+      { id: 'labGgt',  re: /(?:^|[^A-Za-z])GGT(?:[^A-Za-z]|$)/i, min: 0, max: 1000 },
+      { id: 'labTp',   re: /(?:^|[^A-Za-z])(?:TP|T\.?P\.?|TOTAL\s*PROTEIN|총단백)(?:[^A-Za-z]|$)/i, min: 1, max: 18 },
+      { id: 'labChol', re: /(?:^|[^A-Za-z])(?:CHOL|CHOLESTEROL|콜레스테롤)(?:[^A-Za-z]|$)/i, min: 20, max: 1500 },
+      { id: 'labWbc',  re: /(?:^|[^A-Za-z])(?:WBC|백혈구)(?:[^A-Za-z]|$)/i, min: 0.2, max: 150 },
+      { id: 'labPlt',  re: /(?:^|[^A-Za-z])(?:PLT|PLATELET|혈소판)(?:[^A-Za-z]|$)/i, min: 5, max: 2000 },
+      { id: 'labK',    re: /(?:^|[^A-Za-z])(?:K\+?|POTASSIUM|칼륨)(?:[^A-Za-z]|$)/i, min: 1.0, max: 12.0 }
     ];
     const found = {};
     const lines = String(rawText || '').split(/\r?\n/);
@@ -2352,7 +2380,47 @@
     });
   }
 
+  async function syncSavedLabSelect() {
+    const sel = document.getElementById('labSavedRecSelect');
+    if (!sel) return;
+    try {
+      const all = (await idbGetAll()).filter(r => r.pet === activePet).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      window._savedLabRecs = all;
+      if (!all.length) {
+        sel.innerHTML = '<option value="">보관함에 저장된 파일 없음</option>';
+        return;
+      }
+      sel.innerHTML = all.map(r => `<option value="${r.id}">${r.kind} · ${r.date} · ${(r.title || r.fileName || '').slice(0, 18)}</option>`).join('');
+    } catch {}
+  }
+
+  const runFromSavedBtn = document.getElementById('runLabFromSavedBtn');
+  if (runFromSavedBtn) {
+    runFromSavedBtn.addEventListener('click', async () => {
+      const sel = document.getElementById('labSavedRecSelect');
+      const id = sel && sel.value;
+      const rec = (window._savedLabRecs || []).find(r => r.id === id);
+      if (!rec) return toast('보관함에서 분석할 파일을 먼저 선택해 주세요');
+      const st = document.getElementById('labOcrStatus');
+      try {
+        if (st) st.textContent = '보관함 파일에서 검사 수치를 읽는 중...';
+        const res = await fetch(rec.dataUrl);
+        const blob = await res.blob();
+        const file = new File([blob], rec.fileName || 'saved-lab.pdf', { type: rec.mime || blob.type });
+        const count = await extractAndFillLabs(file, st);
+        if (count > 0) {
+          toast(`저장된 파일에서 ${count}개 수치를 자동 입력했어요!`);
+          const out = document.getElementById('labAnaResult');
+          if (out) out.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      } catch (err) {
+        if (st) st.textContent = '파일 읽기 오류: ' + (err.message || '다시 시도해 주세요.');
+      }
+    });
+  }
+
   async function renderRecGrid() {
+    syncSavedLabSelect();
     const grid = document.getElementById('recGrid');
     if (!grid) return;
     const all = (await idbGetAll()).filter(r => r.pet === activePet).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
