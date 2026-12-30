@@ -1462,15 +1462,35 @@
       box.innerHTML = '<div class="empty">자주 가는 동물병원을 [+ 병원 추가]로 등록하면 번호 확인과 진료 기록 선택이 훨씬 편해요.</div>';
       return;
     }
-    box.innerHTML = clinics.map(c => `
+    box.innerHTML = clinics.map(c => {
+      const merged = [c.addr || '', c.hours || ''].filter(Boolean).join(' · ');
+      const parts = merged.split(/\s*·\s*/).map(s => s.trim()).filter(Boolean);
+      const addrParts = [], timeParts = [], breakParts = [], offParts = [];
+      parts.forEach(p => {
+        if (/^휴게/.test(p)) breakParts.push(p.replace(/^휴게\s*:?\s*/, ''));
+        else if (/^휴무/.test(p)) offParts.push(p.replace(/^휴무\s*:?\s*/, ''));
+        else if (/\d{1,2}:\d{2}\s*[~-]\s*\d{1,2}:\d{2}/.test(p) || /^영업|^진료/.test(p)) timeParts.push(p.replace(/^(영업|진료)(시간)?\s*:?\s*/, ''));
+        else addrParts.push(p);
+      });
+      const row = (icon, label, val, color) => val ? `<div style="display:flex;align-items:flex-start;gap:6px;margin-top:3px;font-size:12.5px;line-height:1.45;"><span style="flex:0 0 auto;color:${color || 'var(--muted)'};font-weight:700;min-width:44px;">${icon} ${label}</span><span style="color:var(--ink);word-break:keep-all;">${val}</span></div>` : '';
+      return `
       <div class="clinic-card">
-        <div style="min-width:0;">
+        <div style="min-width:0;flex:1;">
           <div class="clinic-name">${c.name}</div>
-          <div class="clinic-addr">${c.addr ? c.addr + '<br>' : ''}${c.hours ? `<span style="color:#6E5A3E;display:inline-block;margin-top:2px;">🕒 ${c.hours}</span><br>` : ''}<div style="display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap;"><span style="user-select:text;-webkit-user-select:text;font-weight:700;color:var(--sage);">${c.phone || ''}</span>${c.phone ? `<a href="tel:${String(c.phone).replace(/[^0-9+*#]/g, '')}" style="display:inline-flex;align-items:center;gap:3px;padding:4px 10px;border-radius:999px;background:var(--sage);color:#fff;font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap;">📞 전화</a>` : ''}</div></div>
+          <div style="margin-top:4px;">
+            ${row('📍', '주소', addrParts.join(' · '), '#5B675F')}
+            ${row('🕒', '영업', timeParts.join(' · '), '#4A6B57')}
+            ${row('☕', '휴게', breakParts.join(' · '), '#8A6A3B')}
+            ${row('⛔', '휴무', offParts.join(' · '), '#B25243')}
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;">
+            <span style="user-select:text;-webkit-user-select:text;font-size:13.5px;font-weight:800;color:var(--sage);">${c.phone || ''}</span>
+            ${c.phone ? `<a href="tel:${String(c.phone).replace(/[^0-9+*#]/g, '')}" style="display:inline-flex;align-items:center;gap:3px;padding:4px 11px;border-radius:999px;background:var(--sage);color:#fff;font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap;">📞 전화</a>` : ''}
+          </div>
         </div>
         <button type="button" class="del-x" data-del-clinic="${c.id}" title="삭제">×</button>
-      </div>
-    `).join('');
+      </div>`;
+    }).join('');
     box.querySelectorAll('[data-del-clinic]').forEach(btn => {
       btn.addEventListener('click', () => {
         const prev = getClinics();
