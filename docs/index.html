@@ -1466,7 +1466,7 @@
       <div class="clinic-card">
         <div style="min-width:0;">
           <div class="clinic-name">${c.name}</div>
-          <div class="clinic-addr">${c.addr ? c.addr + '<br>' : ''}${c.hours ? `<span style="color:#6E5A3E;display:inline-block;margin-top:2px;">🕒 ${c.hours}</span><br>` : ''}<span style="user-select:text;-webkit-user-select:text;font-weight:700;color:var(--sage);">${c.phone || ''}</span></div>
+          <div class="clinic-addr">${c.addr ? c.addr + '<br>' : ''}${c.hours ? `<span style="color:#6E5A3E;display:inline-block;margin-top:2px;">🕒 ${c.hours}</span><br>` : ''}<div style="display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap;"><span style="user-select:text;-webkit-user-select:text;font-weight:700;color:var(--sage);">${c.phone || ''}</span>${c.phone ? `<a href="tel:${String(c.phone).replace(/[^0-9+*#]/g, '')}" style="display:inline-flex;align-items:center;gap:3px;padding:4px 10px;border-radius:999px;background:var(--sage);color:#fff;font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap;">📞 전화</a>` : ''}</div></div>
         </div>
         <button type="button" class="del-x" data-del-clinic="${c.id}" title="삭제">×</button>
       </div>
