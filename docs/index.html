@@ -778,8 +778,11 @@
     <h3 id="petModalTitle">반려동물 추가</h3>
     <label class="field-lbl">이름</label>
     <input type="text" class="input" id="newPetName" placeholder="예: 해피, 보리">
-    <label class="field-lbl">나이 (살)</label>
-    <input type="number" class="input" id="newPetAge" placeholder="14">
+    <label class="field-lbl">생일 (선택하면 나이 자동 계산)</label>
+    <input type="date" class="input" id="newPetBirth">
+    <div id="newPetBirthPreview" style="font-size:12px;color:var(--accent);margin:4px 0 8px;min-height:16px;"></div>
+    <label class="field-lbl">나이 (생일을 모를 때 직접 입력)</label>
+    <input type="number" class="input" id="newPetAge" placeholder="예: 14">
     <label class="field-lbl">참고 메모 (질환 등)</label>
     <input type="text" class="input" id="newPetNote" placeholder="예: 심장약 하루 2회">
     <div class="sheet-actions">
@@ -1088,6 +1091,34 @@
   function getChecks(petId, date) { return lsGet(`dog_chk_${date}_${petId}`, {}); }
   function getCond(petId, date) { return lsGet(`dog_cond_${date}_${petId}`, {}); }
 
+  const AI_PROXY_URL = 'https://wod-pet-ai-proxy.sungiepoo.workers.dev/';
+  function calcPetAgeObj(birthStr) {
+    if (!birthStr) return null;
+    const d = new Date(birthStr + 'T00:00:00');
+    if (Number.isNaN(d.getTime())) return null;
+    const now = new Date();
+    let months = (now.getFullYear() - d.getFullYear()) * 12 + (now.getMonth() - d.getMonth());
+    if (now.getDate() < d.getDate()) months -= 1;
+    if (months < 0) return null;
+    const y = Math.floor(months / 12);
+    const m = months % 12;
+    return { years: y, months: m, label: y > 0 ? (m > 0 ? `${y}세 ${m}개월` : `${y}살`) : `${m}개월` };
+  }
+  function getPetAgeLabel(pet) {
+    const c = calcPetAgeObj(pet && pet.birth);
+    if (c) return c.label;
+    return (pet && pet.age) ? `${pet.age}살` : '나이 미입력';
+  }
+  const birthEl = document.getElementById('newPetBirth');
+  if (birthEl) {
+    birthEl.addEventListener('change', () => {
+      const c = calcPetAgeObj(birthEl.value);
+      const pv = document.getElementById('newPetBirthPreview');
+      if (pv) pv.textContent = c ? `자동 계산: ${c.label}` : '';
+      if (c && c.years >= 0) document.getElementById('newPetAge').value = Math.max(1, c.years);
+    });
+  }
+
   function renderPets() {
     const pets = getPets();
     if (!pets.some(p => p.id === activePet)) activePet = pets[0].id;
@@ -1098,7 +1129,7 @@
       <button type="button" class="pet-chip ${p.id === activePet ? 'active' : ''}" data-pet="${p.id}">
         ${ph ? `<img class="pet-avatar-sm" src="${ph}" alt="${p.name}">` : `<span class="pet-avatar-sm">🐾</span>`}
         <span>${p.name}</span>
-        <span class="age">${p.age}살</span>
+        <span class="age">${getPetAgeLabel(p)}</span>
       </button>`;
     }).join('') + `<button type="button" class="pet-add" id="openAddPetBtn">+ 추가</button>`;
 
@@ -1107,7 +1138,7 @@
     const pBtn = document.getElementById('petPhotoBtn');
     if (pBtn) pBtn.innerHTML = curPh ? `<img src="${curPh}" alt="${curPet.name}">` : `<span>사진<br>추가</span>`;
     const pn = document.getElementById('petBannerName');
-    if (pn) pn.textContent = `${curPet.name} (${curPet.age}살)`;
+    if (pn) pn.textContent = `${curPet.name} (${getPetAgeLabel(curPet)})`;
     const ps = document.getElementById('petBannerSub');
     if (ps) ps.textContent = curPet.note || '사진 버튼을 눌러 귀여운 얼굴을 넣어 보세요';
 
@@ -1125,6 +1156,8 @@
       document.getElementById('savePetBtn').textContent = '추가하기';
       document.getElementById('deletePetBtn').style.display = 'none';
       document.getElementById('newPetName').value = '';
+      if (document.getElementById('newPetBirth')) document.getElementById('newPetBirth').value = '';
+      if (document.getElementById('newPetBirthPreview')) document.getElementById('newPetBirthPreview').textContent = '';
       document.getElementById('newPetAge').value = '';
       document.getElementById('newPetNote').value = '';
       openModal('petModal');
@@ -1137,6 +1170,9 @@
       document.getElementById('savePetBtn').textContent = '저장하기';
       document.getElementById('deletePetBtn').style.display = getPets().length > 1 ? 'inline-flex' : 'none';
       document.getElementById('newPetName').value = target.name || '';
+      if (document.getElementById('newPetBirth')) document.getElementById('newPetBirth').value = target.birth || '';
+      const _bc = calcPetAgeObj(target.birth);
+      if (document.getElementById('newPetBirthPreview')) document.getElementById('newPetBirthPreview').textContent = _bc ? `자동 계산: ${_bc.label}` : '';
       document.getElementById('newPetAge').value = target.age ?? '';
       document.getElementById('newPetNote').value = target.note || '';
       openModal('petModal');
@@ -1607,13 +1643,15 @@
     if (!name) return;
     const prevPets = getPets();
     const pets = prevPets.map(p => ({ ...p }));
+    const birth = (document.getElementById('newPetBirth')?.value || '').trim();
+    const birthAge = calcPetAgeObj(birth);
     const ageVal = Number(document.getElementById('newPetAge').value);
-    const age = Number.isFinite(ageVal) && ageVal > 0 ? ageVal : 10;
+    const age = birthAge ? Math.max(1, birthAge.years) : (Number.isFinite(ageVal) && ageVal > 0 ? ageVal : 10);
     const note = document.getElementById('newPetNote').value.trim();
     if (window._editingPetId) {
       const idx = pets.findIndex(p => p.id === window._editingPetId);
       if (idx >= 0) {
-        pets[idx] = { ...pets[idx], name, age, note };
+        pets[idx] = { ...pets[idx], name, age, birth, note };
         lsSet('dog_pets', pets);
         closeModal('petModal');
         renderAll();
@@ -1627,7 +1665,7 @@
       return;
     }
     const id = 'pet_' + Date.now();
-    pets.push({ id, name, age, note });
+    pets.push({ id, name, age, birth, note });
     lsSet('dog_pets', pets);
     const prevActive = activePet;
     activePet = id;
@@ -2001,7 +2039,7 @@
 
   const runSymBtn = document.getElementById('runSymCheckBtn');
   if (runSymBtn) {
-    runSymBtn.addEventListener('click', () => {
+    runSymBtn.addEventListener('click', async () => {
       const text = (document.getElementById('symInput').value || '').trim();
       const out = document.getElementById('symCheckResult');
       if (!text) {
@@ -2009,6 +2047,47 @@
         return;
       }
       const petObj = getPets().find(p => p.id === activePet) || { name: '아이', age: '' };
+      const petAgeLbl = getPetAgeLabel(petObj);
+      const origTxt = runSymBtn.textContent;
+      runSymBtn.disabled = true;
+      runSymBtn.textContent = '🤖 AI 분석 중...';
+      out.innerHTML = '<div class="empty">실시간 AI가 증상을 분석하고 있어요...</div>';
+      try {
+        const res = await fetch(AI_PROXY_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            task: 'pet_symptom',
+            payload: { pet: `${petObj.name} (${petAgeLbl})`, note: petObj.note || '', symptom: text }
+          })
+        });
+        const data = await res.json();
+        if (data && data.ok && data.result && data.result.title) {
+          const r = data.result;
+          const isHigh = !!r.emergency;
+          const adv = Array.isArray(r.advice) ? r.advice : [];
+          out.innerHTML = `
+            <div class="ana-item ${isHigh ? 'high' : ''}" style="border-width:${isHigh ? '2px' : '1px'};${isHigh ? '' : 'background:var(--sage-soft);border-color:#B6D3C6;'}">
+              <b>🤖 실시간 AI · ${r.badge || (isHigh ? '응급 주의' : '일반 관리')} — ${petObj.name}(${petAgeLbl})</b><br>
+              <strong>${r.title}</strong>
+            </div>
+            <div class="ana-item ${isHigh ? 'high' : 'warn'}">
+              ${adv.map(a => `• ${a}`).join('<br>')}
+            </div>
+            ${r.vetPrep ? `<div class="ana-item"><b>📋 병원 갈 때 챙기면 좋아요</b><br>• ${r.vetPrep}</div>` : ''}
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">※ 실시간 AI 참고용 안내이며 수의사의 진단을 대신하지 않습니다.</div>`;
+          out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          toast(isHigh ? '응급 신호가 감지됐어요! 꼭 확인해 주세요.' : '실시간 AI 분석 완료!');
+          runSymBtn.disabled = false;
+          runSymBtn.textContent = origTxt;
+          return;
+        }
+      } catch (err) {
+        console.warn('Live AI symptom fallback:', err);
+      } finally {
+        runSymBtn.disabled = false;
+        runSymBtn.textContent = origTxt;
+      }
       const hits = SYM_RULES.filter(r => r.re.test(text));
       const hasEmergency = hits.some(h => h.level === 'high');
       const header = hasEmergency
