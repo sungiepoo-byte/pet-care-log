@@ -514,14 +514,20 @@
   .ana-item.warn { background: var(--amber-soft); color: #8A4F11; border-color: #EBC899; }
   .ana-item.high { background: var(--rose-soft); color: var(--rose); border-color: #EBB8B0; }
   .cost-monthly { margin-top: 4px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--bg); }
-  .cost-year-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; background: var(--sage-soft); border-top: 1.5px solid #B6D3C6; font-size: 13.5px; font-weight: 800; color: var(--sage); }
+  .cost-year-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding: 10px 12px; background: var(--sage-soft); border: none; border-top: 1.5px solid #B6D3C6; font-family: inherit; font-size: 13.5px; font-weight: 800; color: var(--sage); text-align: left; cursor: pointer; }
+  .cost-year-head:active { background: #D6E6DE; }
   .cost-year-group:first-child .cost-year-head { border-top: none; }
+  .cost-year-arrow { font-size: 14px; line-height: 1; flex: 0 0 auto; }
+  .cost-year-body[hidden] { display: none !important; }
   .cost-year-sub { font-size: 12.5px; font-weight: 800; color: var(--sage); white-space: nowrap; }
   .cost-sum-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px 9px 18px; font-size: 13px; font-weight: 700; border-top: 1px solid var(--line); }
   .cost-sum-month { color: var(--text); }
   .cost-sum-amt { color: var(--sage); font-weight: 800; white-space: nowrap; }
   .cost-sum-cnt { color: var(--muted); font-weight: 600; font-size: 12px; }
   .cost-sum-row.total { background: var(--sage-soft); border-top: 1.5px solid #B6D3C6; font-weight: 800; padding-left: 12px; }
+  .cost-more-btn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px; margin: 8px 0 2px; padding: 10px 12px; border-radius: 12px; border: 1.5px dashed #B6D3C6; background: var(--sage-soft); color: var(--sage); font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; }
+  .cost-more-btn:active { background: #D6E6DE; }
+  #costListVet .entry[hidden], #allTimeline .entry[hidden] { display: none !important; }
   .link-btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; padding: 10px 14px; border-radius: 12px; background: #03C75A; color: #FFFFFF; font-size: 14px; font-weight: 800; text-decoration: none; margin-top: 8px; }
   .link-btn.ai { background: var(--amber); margin-top: 8px; }
   .stock-pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; background: var(--amber-soft); color: #8A4F11; margin-left: 4px; }
@@ -1111,6 +1117,10 @@
   }
 
   let activePet = sessionStorage.getItem('dog_active_pet') || 'pet_default';
+  // 접기/펼치기 UI 상태: 다시 그려도, activePet을 바꿔도 기억한다.
+  const _openCostYears = {};   // { '2027': true|false } — 사용자가 연/닫은 연도
+  const _costListOpen = {};    // { [petId]: true } — 병원·진료 탭 '이전 내역 더 보기' 펼침
+  const _timelineOpen = {};    // { [petId]: true } — 수첩 요약 탭 타임라인 '더 보기' 펼침
   let editingMedId = null;
   let selectedDate = todayStr();
   let srrCount = 0;
@@ -1606,16 +1616,30 @@
     const merged = [
       ...notes.map(n => ({ date: `${n.date} ${n.time}`, kind: TYPE_LABELS[n.type] || n.type, text: `${n.tag ? '[' + n.tag + '] ' : ''}${n.body}` })),
       ...vetLogs.map(v => ({ date: v.date, kind: `병원 · ${v.clinic}`, text: `${v.weight ? '체중 ' + v.weight + 'kg · ' : ''}${v.note}` }))
-    ].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 20);
+    ].sort((a, b) => b.date.localeCompare(a.date));
 
     const rp = document.getElementById('reportPreview'); if (rp) rp.textContent = buildVetReportText();
-    document.getElementById('allTimeline').innerHTML = merged.length
-      ? merged.map(m => `
-        <div class="entry">
-          <div class="entry-top"><span class="badge sage">${m.kind}</span><span class="entry-date">${m.date}</span></div>
-          <div class="entry-body">${m.text}</div>
-        </div>`).join('')
-      : '<div class="empty">아직 기록이 없어요.</div>';
+    const tlEl = document.getElementById('allTimeline');
+    const TIMELINE_PREVIEW = 5;
+    const tlExpanded = !!_timelineOpen[activePet];
+    const tlHidden = Math.max(0, merged.length - TIMELINE_PREVIEW);
+    if (tlEl) {
+      tlEl.innerHTML = merged.length
+        ? merged.map((m, i) => `
+          <div class="entry"${i >= TIMELINE_PREVIEW ? ` data-tl-extra${tlExpanded ? '' : ' hidden'}` : ''}>
+            <div class="entry-top"><span class="badge sage">${m.kind}</span><span class="entry-date">${m.date}</span></div>
+            <div class="entry-body">${m.text}</div>
+          </div>`).join('') + (tlHidden > 0 ? `<button type="button" class="cost-more-btn" data-tl-toggle aria-expanded="${tlExpanded}">${tlExpanded ? '접기 ▴' : `이전 기록 더 보기 (${tlHidden}건) ▾`}</button>` : '')
+        : '<div class="empty">아직 기록이 없어요.</div>';
+      const tlBtn = tlEl.querySelector('[data-tl-toggle]');
+      if (tlBtn) tlBtn.addEventListener('click', () => {
+        const nowOpen = !_timelineOpen[activePet];
+        _timelineOpen[activePet] = nowOpen;
+        tlEl.querySelectorAll('[data-tl-extra]').forEach(el => { el.hidden = !nowOpen; });
+        tlBtn.textContent = nowOpen ? '접기 ▴' : `이전 기록 더 보기 (${tlHidden}건) ▾`;
+        tlBtn.setAttribute('aria-expanded', String(nowOpen));
+      });
+    }
   }
 
   function buildVetReportText() {
@@ -3231,12 +3255,15 @@
       statTile(allAll, '전체(모든 아이) 누적', true)
     ].join('');
 
-    // --- 병원·진료 탭: 개별 내역 리스트 ---
-    const listed = petRows.slice(0, 15).map(r => ({ r, rec: findReceiptForCost(r, receipts, usedReceiptIds) }));
+    // --- 병원·진료 탭: 개별 내역 리스트 (기본 3건 + '이전 내역 더 보기') ---
+    const COST_LIST_PREVIEW = 3;
+    const listExpanded = !!_costListOpen[activePet];
+    const listed = petRows.map((r, i) => ({ r, i, rec: findReceiptForCost(r, receipts, usedReceiptIds) }));
+    const hiddenCount = Math.max(0, listed.length - COST_LIST_PREVIEW);
     const listHtml = !listed.length
       ? '<div class="empty">아직 기록된 병원비·약값이 없어요.</div>'
-      : listed.map(({ r, rec }) => `
-        <div class="entry">
+      : listed.map(({ r, i, rec }) => `
+        <div class="entry"${i >= COST_LIST_PREVIEW ? ` data-cost-extra${listExpanded ? '' : ' hidden'}` : ''}>
           <div class="entry-top">
             <span class="badge">${r.kind} · ${fmtWon(r.amount)}</span>
             <div style="display:flex;align-items:center;gap:6px;">
@@ -3249,7 +3276,9 @@
             ${rec ? `<button type="button" class="btn-amber" data-view-receipt="${rec.id}" style="min-height:34px;padding:4px 12px;font-size:12.5px;white-space:nowrap;flex:0 0 auto;">🧾 영수증 보기</button>` : ''}
           </div>
         </div>
-      `).join('');
+      `).join('') + (hiddenCount > 0 ? `
+        <button type="button" class="cost-more-btn" data-cost-list-toggle aria-expanded="${listExpanded}">${listExpanded ? '접기 ▴' : `이전 내역 더 보기 (${hiddenCount}건) ▾`}</button>
+      ` : '');
 
     // --- 수첩 요약 탭: 연도별 · 월별 합계만 ---
     const yearMap = new Map();
@@ -3270,18 +3299,22 @@
     const summaryHtml = !petRows.length
       ? '<div class="empty">등록된 비용 내역이 없어요.</div>'
       : `<div class="cost-monthly">
-          ${yearKeys.map(yKey => {
+          ${yearKeys.map((yKey, yIdx) => {
             const yObj = yearMap.get(yKey);
             const yLabel = yKey === 'unknown' ? '날짜 미지정' : `${yKey}년`;
             const mKeys = [...yObj.months.keys()].filter(k => k !== 'unknown').sort().reverse();
             if (yObj.months.has('unknown')) mKeys.push('unknown');
-            return `<div class="cost-year-group">
-              <div class="cost-year-head"><span>${yLabel} · 소계 ${fmtWon(yObj.total)} (${yObj.count}건)</span></div>
-              ${mKeys.map(mKey => {
-                const mObj = yObj.months.get(mKey);
-                const mLabel = mKey === 'unknown' ? '날짜 미지정' : `${mKey}월`;
-                return `<div class="cost-sum-row"><span class="cost-sum-month">${mLabel}</span><span class="cost-sum-amt">${fmtWon(mObj.total)} <span class="cost-sum-cnt">(${mObj.count}건)</span></span></div>`;
-              }).join('')}
+            // 기본: 가장 최근 연도(yIdx === 0)만 펼침. 사용자가 연/닫은 상태는 _openCostYears에 남아 유지된다.
+            const isOpen = Object.prototype.hasOwnProperty.call(_openCostYears, yKey) ? _openCostYears[yKey] : (yIdx === 0);
+            return `<div class="cost-year-group${isOpen ? ' open' : ''}">
+              <button type="button" class="cost-year-head" data-toggle-year="${yKey}" aria-expanded="${isOpen}"><span>${yLabel} · 소계 ${fmtWon(yObj.total)} (${yObj.count}건)</span><span class="cost-year-arrow" aria-hidden="true">${isOpen ? '▾' : '▸'}</span></button>
+              <div class="cost-year-body"${isOpen ? '' : ' hidden'}>
+                ${mKeys.map(mKey => {
+                  const mObj = yObj.months.get(mKey);
+                  const mLabel = mKey === 'unknown' ? '날짜 미지정' : `${mKey}월`;
+                  return `<div class="cost-sum-row"><span class="cost-sum-month">${mLabel}</span><span class="cost-sum-amt">${fmtWon(mObj.total)} <span class="cost-sum-cnt">(${mObj.count}건)</span></span></div>`;
+                }).join('')}
+              </div>
             </div>`;
           }).join('')}
           <div class="cost-sum-row total"><span>전체 합계</span><span class="cost-sum-amt">${fmtWon(petAll)} <span class="cost-sum-cnt">(${petRows.length}건)</span></span></div>
@@ -3290,7 +3323,23 @@
     const sEl = document.getElementById('costStats');
     if (sEl) sEl.innerHTML = summaryStatsHtml;
     const sumEl = document.getElementById('costSummary');
-    if (sumEl) sumEl.innerHTML = summaryHtml;
+    if (sumEl) {
+      sumEl.innerHTML = summaryHtml;
+      sumEl.querySelectorAll('[data-toggle-year]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const yk = btn.dataset.toggleYear;
+          const nowOpen = btn.getAttribute('aria-expanded') !== 'true';
+          _openCostYears[yk] = nowOpen;
+          btn.setAttribute('aria-expanded', String(nowOpen));
+          const arrow = btn.querySelector('.cost-year-arrow');
+          if (arrow) arrow.textContent = nowOpen ? '▾' : '▸';
+          const body = btn.nextElementSibling;
+          if (body) body.hidden = !nowOpen;
+          const group = btn.closest('.cost-year-group');
+          if (group) group.classList.toggle('open', nowOpen);
+        });
+      });
+    }
     const svEl = document.getElementById('costStatsVet');
     if (svEl) svEl.innerHTML = vetStatsHtml;
     const lEl = document.getElementById('costListVet');
@@ -3318,6 +3367,16 @@
           if (rec) openLightbox(rec);
         });
       });
+      const listMoreBtn = lEl.querySelector('[data-cost-list-toggle]');
+      if (listMoreBtn) {
+        listMoreBtn.addEventListener('click', () => {
+          const nowOpen = !_costListOpen[activePet];
+          _costListOpen[activePet] = nowOpen;
+          lEl.querySelectorAll('[data-cost-extra]').forEach(el => { el.hidden = !nowOpen; });
+          listMoreBtn.textContent = nowOpen ? '접기 ▴' : `이전 내역 더 보기 (${hiddenCount}건) ▾`;
+          listMoreBtn.setAttribute('aria-expanded', String(nowOpen));
+        });
+      }
     }
   }
 
