@@ -2600,26 +2600,130 @@
     });
   }
 
+  // --- Receipt OCR text parsing ---
+  // 영수증 사진의 글자를 금액·날짜·구분·병원명으로 정리한다.
+  // 1) 날짜·시간·전화번호·사업자번호·카드번호·주소(호/층/번길) 숫자는 금액 후보에서 지운다.
+  // 2) 청구금액·결제금액·합계·총액·카드승인·받은금액·원금액 등 '합계 라벨' 옆 금액을 우선순위대로 고른다.
+  // 3) 라벨이 하나도 없을 때만, 연락처·주소·코드 줄을 뺀 나머지 숫자 중 가장 큰 금액을 쓴다.
+  function normalizeReceiptText(raw) {
+    return String(raw || '')
+      .replace(/[\uFF10-\uFF19]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+      .replace(/[\uFF0C]/g, ',')
+      .replace(/[\uFF0E]/g, '.')
+      .replace(/[\uFF1A]/g, ':')
+      .replace(/[\uFF0F]/g, '/')
+      .replace(/[\u2010-\u2015\u2212\uFF0D]/g, '-');
+  }
+
+  function maskReceiptNonAmounts(line) {
+    const blank = (m) => ' '.repeat(m.length);
+    let s = line;
+    // 날짜 · 시간
+    s = s.replace(/20\d{2}\s*[.\-\/년]\s*\d{1,2}\s*[.\-\/월]\s*\d{1,2}\s*일?/g, blank);
+    s = s.replace(/\d{1,2}\s*월\s*\d{1,2}\s*일/g, blank);
+    s = s.replace(/\d{1,2}\s*:\s*\d{2}(?:\s*:\s*\d{2})?/g, blank);
+    s = s.replace(/(^|[^\d])\d{1,2}\s*[.\-\/]\s*\d{1,2}(?:\s*[.\-\/]\s*\d{2,4})?/g, (m, p1) => p1 + ' '.repeat(m.length - p1.length));
+    // 전화번호
+    s = s.replace(/(?:\+?82[\s\-]?)?0\d{1,2}[\s\-.)]*\d{3,4}[\s\-]*\d{4}/g, blank);
+    s = s.replace(/\b\d{2,4}\s*-\s*\d{3,4}\s*-\s*\d{4}\b/g, blank);
+    // 사업자번호 · 승인번호 · 카드번호 · 바코드
+    s = s.replace(/\b\d{3}\s*-\s*\d{2}\s*-\s*\d{5}\b/g, blank);
+    s = s.replace(/\b(?:\d{4}[\- ]){3}\d{4}\b/g, blank);
+    s = s.replace(/\b\d{2,6}\s*-\s*\d{2,8}\s*-\s*\d{2,8}\b/g, blank);
+    s = s.replace(/\b\d{12,20}\b/g, blank);
+    // 주소 · 호수 (예: 201,202호 / 310 (상현동, ...) / 3층 / 12번길)
+    s = s.replace(/\d[\d,]*\s*(?=호|층|번지|번길)/g, blank);
+    s = s.replace(/\d[\d,]*\s*(?=\([^)]*(?:동|읍|면|가|리)[^)]*\))/g, blank);
+    return s;
+  }
+
+  function receiptAmountTokens(maskedLine) {
+    const out = [];
+    const re = /\d[\d,]*(?:\.\d+)?/g;
+    let m;
+    while ((m = re.exec(maskedLine)) !== null) {
+      const raw = m[0].replace(/[.,]+$/, '');
+      if (!raw) continue;
+      if (raw.includes(',') && !/^\d{1,3}(?:,\d{3})+$/.test(raw) && !/^\d+$/.test(raw.replace(/,/g, ''))) continue;
+      const val = Number(raw.replace(/,/g, ''));
+      if (!isFinite(val) || val < 100 || val > 50000000) continue;
+      out.push({ val, start: m.index, end: m.index + m[0].length });
+    }
+    return out;
+  }
+
   function parseReceiptFromText(rawText) {
-    const t = String(rawText || '');
-    const dm = t.match(/(20\d{2})\s*[.\-/년]\s*(\d{1,2})\s*[.\-/월]\s*(\d{1,2})/);
-    const date = dm ? `${dm[1]}-${dm[2].padStart(2,'0')}-${dm[3].padStart(2,'0')}` : todayStr();
+    const t = normalizeReceiptText(rawText);
+    const dm = t.match(/(20\d{2})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/);
+    let date = todayStr();
+    if (dm) {
+      const mm = Number(dm[2]), dd = Number(dm[3]);
+      if (mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31) {
+        date = `${dm[1]}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
+      }
+    }
+
+    const lines = t.split(/\r?\n/).map(l => l.replace(/\s+$/, ''));
+    const masked = lines.map(maskReceiptNonAmounts);
+    const tokensByLine = masked.map(receiptAmountTokens);
+
+    // 낮은 tier가 더 우선. 같은 tier면 아래쪽(나중) 줄을 고른다.
+    const TIERS = [
+      { tier: 1, re: /청\s*구\s*금?\s*액/g },
+      { tier: 2, re: /결\s*제\s*금?\s*액/g },
+      { tier: 3, re: /(?:합\s*계|그\s*랜\s*드\s*합\s*계|소\s*계\s*합\s*계)/g },
+      { tier: 4, re: /(?:총\s*금?\s*액|TOTAL|AMOUNT\s*DUE)/gi },
+      { tier: 5, re: /(?:카\s*드\s*승\s*인|승\s*인\s*금?\s*액|승\s*인(?!\s*번\s*호)|받\s*을\s*금?\s*액|받\s*으실\s*금?\s*액|내\s*실\s*금?\s*액|납\s*부\s*금?\s*액)/g },
+      { tier: 6, re: /(?:결\s*제|받\s*은\s*금?\s*액|받\s*은\s*돈)/g },
+      { tier: 7, re: /원\s*금?\s*액/g },
+      { tier: 9, re: /금\s*액/g }
+    ];
+    const candidates = [];
+    TIERS.forEach(({ tier, re }) => {
+      lines.forEach((line, li) => {
+        const mk = masked[li];
+        const toks = tokensByLine[li];
+        re.lastIndex = 0;
+        let m;
+        while ((m = re.exec(mk)) !== null) {
+          if (m[0].length === 0) { re.lastIndex++; continue; }
+          const labelEnd = m.index + m[0].length;
+          const after = toks.filter(tk => tk.start >= labelEnd);
+          const before = toks.filter(tk => tk.end <= m.index);
+          let pick = null;
+          if (after.length) pick = after[0];
+          else if (before.length) pick = before[before.length - 1];
+          else {
+            // 라벨만 있는 줄이면 바로 다음 내용 줄의 마지막 금액을 본다 (예: "합 계" / "22,500 원")
+            for (let k = li + 1; k < Math.min(lines.length, li + 3); k++) {
+              if (!lines[k].trim()) continue;
+              if (tokensByLine[k].length) pick = tokensByLine[k][tokensByLine[k].length - 1];
+              break;
+            }
+          }
+          if (pick) candidates.push({ tier, line: li, val: pick.val });
+        }
+      });
+    });
+
     let amount = '';
-    const lines = t.split(/\r?\n/);
-    const pickNum = (s) => {
-      const ms = s.match(/\d{1,3}(?:,\d{3})+|\d{4,8}/g);
-      if (!ms) return 0;
-      return Math.max(...ms.map(x => Number(x.replace(/,/g, ''))).filter(v => v >= 500 && v <= 20000000), 0);
-    };
-    const keyLine = lines.find(l => /합\s*계|총\s*액|결\s*제|승\s*인\s*금\s*액|TOTAL/i.test(l));
-    if (keyLine) {
-      const v = pickNum(keyLine);
-      if (v) amount = String(v);
+    if (candidates.length) {
+      candidates.sort((a, b) => (a.tier - b.tier) || (b.line - a.line));
+      amount = String(candidates[0].val);
     }
     if (!amount) {
-      const v = pickNum(t);
-      if (v) amount = String(v);
+      // 합계 라벨이 없을 때: 연락처·주소·승인번호 줄을 뺀 나머지에서 가장 큰 금액
+      const skipLine = /(?:전\s*화|연\s*락|TEL|FAX|주\s*소|사\s*업\s*자|등\s*록\s*번\s*호|승\s*인\s*번\s*호|단\s*말\s*기|가\s*맹\s*점|카\s*드\s*번\s*호|바\s*코\s*드|회\s*원\s*번\s*호|주\s*문\s*번\s*호|영\s*수\s*증\s*번\s*호|포\s*인\s*트|적\s*립)/i;
+      let best = 0;
+      lines.forEach((line, li) => {
+        if (skipLine.test(line)) return;
+        tokensByLine[li].forEach(tk => {
+          if (tk.val >= 500 && tk.val <= 20000000 && tk.val > best) best = tk.val;
+        });
+      });
+      if (best) amount = String(best);
     }
+
     let kind = '진료비';
     if (/검사|혈액|엑스레이|초음파|X-?ray/i.test(t)) kind = '검사비';
     else if (/약|처방|조제|복약/i.test(t)) kind = '약값';
@@ -2658,6 +2762,14 @@
 
   // === MEDICAL RECORDS VAULT (IndexedDB for X-rays, ultrasound, lab sheets, PDFs) ===
   const REC_KINDS = ['전체', '엑스레이', '초음파', '혈액검사', '처방전', '진단서', '기타'];
+  // 영수증은 검사자료 보관함이 아니라 가계부 전용으로만 보관한다.
+  // type:'receipt' 로 새로 저장하고, 예전 버전이 저장한 rec_cost_* / [영수증] 제목 항목도 함께 걸러낸다.
+  function isReceiptRecord(r) {
+    if (!r) return false;
+    return r.type === 'receipt'
+      || (typeof r.id === 'string' && r.id.indexOf('rec_cost_') === 0)
+      || /^\[\s*영수증\s*\]/.test(r.title || '');
+  }
   let activeRecFilter = '전체';
   let currentLbRec = null;
   let dbPromise = null;
@@ -2766,7 +2878,7 @@
     const sel = document.getElementById('labSavedRecSelect');
     if (!sel) return;
     try {
-      const all = (await idbGetAll()).filter(r => r.pet === activePet).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      const all = (await idbGetAll()).filter(r => r.pet === activePet && !isReceiptRecord(r)).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
       window._savedLabRecs = all;
       if (!all.length) {
         sel.innerHTML = '<option value="">보관함에 저장된 파일 없음</option>';
@@ -2805,7 +2917,7 @@
     syncSavedLabSelect();
     const grid = document.getElementById('recGrid');
     if (!grid) return;
-    const all = (await idbGetAll()).filter(r => r.pet === activePet).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    const all = (await idbGetAll()).filter(r => r.pet === activePet && !isReceiptRecord(r)).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
     const filtered = activeRecFilter === '전체' ? all : all.filter(r => r.kind === activeRecFilter);
     if (!filtered.length) {
       grid.innerHTML = '<div class="empty" style="grid-column:1/-1;">저장된 검사자료가 아직 없어요. [+ 자료 저장]으로 엑스레이·혈액검사 사진을 넣어 두세요.</div>';
@@ -2972,6 +3084,7 @@
     document.getElementById('recLightbox').classList.remove('show');
     currentLbRec = null;
     renderRecGrid();
+    renderCosts();
     toast('자료를 삭제했어요');
   });
 
@@ -3043,7 +3156,29 @@
     return [...vlRows, ...cRows].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   }
 
-  function renderCosts() {
+  // 영수증 레코드(가계부 전용 · 검사자료 보관함과 분리) 불러오기와 비용 항목 연결
+  async function loadReceiptRecords() {
+    try { return (await idbGetAll()).filter(isReceiptRecord); }
+    catch { return []; }
+  }
+  function findReceiptForCost(costRow, receipts, usedIds) {
+    if (!costRow || costRow.src !== 'c') return null;
+    if (costRow.receiptId) {
+      const byId = receipts.find(x => x.id === costRow.receiptId);
+      if (byId) return byId;
+    }
+    const byCostId = receipts.find(x => x.costId === costRow.id);
+    if (byCostId) return byCostId;
+    // 예전 버전이 rec_cost_*로 저장한 영수증: 날짜·동물·제목([영수증] 구분 금액)이 같은 비용과 이어 준다.
+    const wantTitle = `[영수증] ${costRow.kind} ${fmtWon(costRow.amount)}`;
+    const legacy = receipts.find(x => !x.costId && x.id !== costRow.id && x.pet === costRow.pet && x.date === costRow.date && (x.title || '') === wantTitle && !usedIds.has(x.id));
+    if (legacy) { usedIds.add(legacy.id); return legacy; }
+    return null;
+  }
+
+  async function renderCosts() {
+    const receipts = await loadReceiptRecords();
+    const usedReceiptIds = new Set();
     const all = allCostRows();
     const ym = todayStr().slice(0, 7);
     const yr = todayStr().slice(0, 4);
@@ -3057,18 +3192,22 @@
       <div class="stat-tile"><div class="stat-val" style="font-size:15px;color:var(--amber);">${fmtWon(allMonth)}</div><div class="stat-lbl">이번 달 (전체 합계)</div></div>
     `;
     const petRows = all.filter(r => r.pet === activePet);
-    const listHtml = !petRows.length
+    const listed = petRows.slice(0, 15).map(r => ({ r, rec: findReceiptForCost(r, receipts, usedReceiptIds) }));
+    const listHtml = !listed.length
       ? '<div class="empty">아직 기록된 병원비·약값이 없어요.</div>'
-      : petRows.slice(0, 15).map(r => `
+      : listed.map(({ r, rec }) => `
         <div class="entry">
           <div class="entry-top">
             <span class="badge">${r.kind} · ${fmtWon(r.amount)}</span>
             <div style="display:flex;align-items:center;gap:6px;">
               <span class="entry-date">${r.date}</span>
-              ${r.src === 'c' ? `<button type="button" class="del-x" data-del-cost="${r.id}" title="삭제">×</button>` : ''}
+              ${r.src === 'c' ? `<button type="button" class="del-x" data-del-cost="${r.id}" data-receipt-id="${rec ? rec.id : ''}" title="삭제">×</button>` : ''}
             </div>
           </div>
-          <div class="entry-body" style="font-size:13.5px;">${r.memo || '-'}</div>
+          <div class="entry-body" style="font-size:13.5px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span style="min-width:0;word-break:break-word;">${r.memo || '-'}</span>
+            ${rec ? `<button type="button" class="btn-amber" data-view-receipt="${rec.id}" style="min-height:34px;padding:4px 12px;font-size:12.5px;white-space:nowrap;flex:0 0 auto;">🧾 영수증 보기</button>` : ''}
+          </div>
         </div>
       `).join('');
 
@@ -3081,9 +3220,23 @@
         lEl.querySelectorAll('[data-del-cost]').forEach(btn => {
           btn.addEventListener('click', () => {
             const prev = getCosts();
+            const rid = btn.dataset.receiptId;
+            const recToRemove = rid ? receipts.find(x => x.id === rid) : null;
             lsSet('dog_costs', prev.filter(x => x.id !== btn.dataset.delCost));
+            if (recToRemove) idbDel(recToRemove.id);
             renderCosts();
-            toast('비용 기록을 지웠어요', () => { lsSet('dog_costs', prev); renderCosts(); toast('비용 기록을 복구했어요'); });
+            toast('비용 기록을 지웠어요', () => {
+              lsSet('dog_costs', prev);
+              if (recToRemove) idbPut(recToRemove).catch(() => {});
+              renderCosts();
+              toast('비용 기록을 복구했어요');
+            });
+          });
+        });
+        lEl.querySelectorAll('[data-view-receipt]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const rec = receipts.find(x => x.id === btn.dataset.viewReceipt);
+            if (rec) openLightbox(rec);
           });
         });
       }
@@ -3117,7 +3270,7 @@
   });
 
   const openCostVet = document.getElementById('openAddCostBtnVet');
-  if (openCostVet) openCostVet.addEventListener('click', () => openModal('costModal'));
+  if (openCostVet) openCostVet.addEventListener('click', () => { clearReceiptOcrStatus(); openModal('costModal'); });
   ['openPaySmsBtn', 'openPaySmsBtnVet'].forEach(id => {
     const b = document.getElementById(id);
     if (b) b.addEventListener('click', () => {
@@ -3159,48 +3312,91 @@
     });
   }
 
+  function clearReceiptOcrStatus() {
+    ['receiptOcrStatus', 'receiptOcrStatusVet'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = ''; });
+  }
   document.getElementById('cDate').value = todayStr();
-  document.getElementById('openAddCostBtn').addEventListener('click', () => openModal('costModal'));
+  document.getElementById('openAddCostBtn').addEventListener('click', () => { clearReceiptOcrStatus(); openModal('costModal'); });
   document.getElementById('saveCostBtn').addEventListener('click', () => {
     const amount = Number(document.getElementById('cAmount').value);
     if (!amount || amount <= 0) return toast('금액을 입력해 주세요');
     const prev = getCosts();
-    const next = [{
-      id: 'cost_' + Date.now(),
+    const costId = 'cost_' + Date.now();
+    const costDate = document.getElementById('cDate').value || todayStr();
+    const costKind = document.getElementById('cKind').value;
+    const newCost = {
+      id: costId,
       pet: activePet,
-      date: document.getElementById('cDate').value || todayStr(),
-      kind: document.getElementById('cKind').value,
+      date: costDate,
+      kind: costKind,
       amount,
       memo: document.getElementById('cMemo').value.trim()
-    }, ...prev];
-    lsSet('dog_costs', next);
+    };
+    lsSet('dog_costs', [newCost, ...prev]);
     const rFile = document.getElementById('cReceiptFile').files[0];
+    let receiptId = '';
     if (rFile) {
+      receiptId = 'rec_cost_' + Date.now();
       const rr = new FileReader();
       rr.onload = async () => {
+        // 저장 직후 '되돌리기'로 비용이 사라졌으면 영수증도 저장하지 않는다.
+        if (!getCosts().some(x => x.id === costId)) return;
+        let dataUrl = rr.result;
+        let mime = rFile.type || 'application/octet-stream';
+        const isImg = mime.startsWith('image/');
+        if (isImg && dataUrl.length > 550000) {
+          try { dataUrl = await compressImageDataUrl(dataUrl, 1200, 0.78); mime = 'image/jpeg'; } catch {}
+        }
+        const rec = {
+          id: receiptId,
+          type: 'receipt',
+          costId,
+          pet: activePet,
+          kind: '기타',
+          date: costDate,
+          clinic: '',
+          title: `[영수증] ${costKind} ${fmtWon(amount)}`,
+          fileName: rFile.name,
+          mime,
+          dataUrl
+        };
+        const linkCost = () => {
+          const cur = getCosts();
+          const hit = cur.find(x => x.id === costId);
+          if (hit && hit.receiptId !== receiptId) { hit.receiptId = receiptId; lsSet('dog_costs', cur); }
+        };
         try {
-          await idbPut({
-            id: 'rec_cost_' + Date.now(),
-            pet: activePet,
-            kind: '기타',
-            date: document.getElementById('cDate').value || todayStr(),
-            clinic: '',
-            title: `[영수증] ${document.getElementById('cKind').value} ${fmtWon(amount)}`,
-            fileName: rFile.name,
-            mime: rFile.type || 'application/octet-stream',
-            dataUrl: rr.result
-          });
-          renderRecGrid();
-        } catch {}
+          await idbPut(rec);
+          linkCost();
+          renderCosts();
+        } catch (e) {
+          if (isImg) {
+            try {
+              rec.dataUrl = await compressImageDataUrl(rr.result, 800, 0.65);
+              rec.mime = 'image/jpeg';
+              await idbPut(rec);
+              linkCost();
+              renderCosts();
+              return;
+            } catch {}
+          }
+          toast('영수증 사진은 용량이 커서 보관하지 못했어요. 비용 기록은 그대로 저장했어요.');
+        }
       };
       rr.readAsDataURL(rFile);
       document.getElementById('cReceiptFile').value = '';
     }
     document.getElementById('cAmount').value = '';
     document.getElementById('cMemo').value = '';
+    clearReceiptOcrStatus();
     closeModal('costModal');
     renderCosts();
-    toast(`${fmtWon(amount)} 기록했어요`, () => { lsSet('dog_costs', prev); renderCosts(); toast('방금 기록을 되돌렸어요'); });
+    toast(`${fmtWon(amount)} 기록했어요`, () => {
+      lsSet('dog_costs', prev);
+      if (receiptId) idbDel(receiptId);
+      renderCosts();
+      toast('방금 기록을 되돌렸어요');
+    });
   });
 
   renderAll();
