@@ -506,11 +506,22 @@
   .ana-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
   .ana-row { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 9px 10px; display: flex; flex-direction: column; gap: 4px; }
   .ana-row label { font-size: 12px; font-weight: 800; color: var(--muted); }
+  .ana-ref { font-size: 11px; font-weight: 700; color: #7C8578; letter-spacing: -0.1px; line-height: 1.2; }
   .ana-row input { min-height: 36px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: #fff; font-size: 14px; font-weight: 700; width: 100%; }
+  .ana-row input::placeholder { color: #9BA199; opacity: 1; font-weight: 500; }
   .ana-result { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
   .ana-item { padding: 10px 12px; border-radius: 12px; font-size: 13.5px; line-height: 1.45; font-weight: 600; border: 1px solid var(--line); background: var(--sage-soft); color: var(--sage); }
   .ana-item.warn { background: var(--amber-soft); color: #8A4F11; border-color: #EBC899; }
   .ana-item.high { background: var(--rose-soft); color: var(--rose); border-color: #EBB8B0; }
+  .cost-monthly { margin-top: 4px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--bg); }
+  .cost-year-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; background: var(--sage-soft); border-top: 1.5px solid #B6D3C6; font-size: 13.5px; font-weight: 800; color: var(--sage); }
+  .cost-year-group:first-child .cost-year-head { border-top: none; }
+  .cost-year-sub { font-size: 12.5px; font-weight: 800; color: var(--sage); white-space: nowrap; }
+  .cost-sum-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px 9px 18px; font-size: 13px; font-weight: 700; border-top: 1px solid var(--line); }
+  .cost-sum-month { color: var(--text); }
+  .cost-sum-amt { color: var(--sage); font-weight: 800; white-space: nowrap; }
+  .cost-sum-cnt { color: var(--muted); font-weight: 600; font-size: 12px; }
+  .cost-sum-row.total { background: var(--sage-soft); border-top: 1.5px solid #B6D3C6; font-weight: 800; padding-left: 12px; }
   .link-btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; padding: 10px 14px; border-radius: 12px; background: #03C75A; color: #FFFFFF; font-size: 14px; font-weight: 800; text-decoration: none; margin-top: 8px; }
   .link-btn.ai { background: var(--amber); margin-top: 8px; }
   .stock-pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; background: var(--amber-soft); color: #8A4F11; margin-left: 4px; }
@@ -560,13 +571,16 @@
     </div>
     <div class="pet-strip" id="petStrip"></div>
     <div id="familySyncBar" style="margin-top:8px;padding:8px 12px;border-radius:12px;background:#EEF5F0;border:1.5px solid #B7D4C1;font-size:12.5px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-      <span id="familySyncStatus" style="font-weight:800;color:#1E4A36;letter-spacing:-0.2px;">👨‍👩‍👧 가족 공동관리 · 미연결</span>
+      <div style="display:flex;flex-direction:column;gap:2px;min-width:0;">
+        <span id="familySyncStatus" style="font-weight:800;color:#1E4A36;letter-spacing:-0.2px;">🔗 함께 돌보기 · 미연결</span>
+        <span id="familySyncSub" style="font-size:11px;font-weight:700;color:#3F6B55;letter-spacing:-0.1px;"></span>
+      </div>
       <div id="familySyncBtns" style="display:flex;gap:6px;flex-wrap:wrap;">
         <button type="button" id="famToggleBtn" style="padding:5px 12px;border-radius:8px;border:none;background:#1E503B;color:#fff;font-size:12px;font-weight:800;cursor:pointer;">연결하기</button>
       </div>
     </div>
     <div id="familySyncForm" style="display:none;margin-top:6px;padding:9px 11px;border-radius:12px;background:#FFFFFF;border:1.5px solid #B7D4C1;gap:6px;align-items:center;flex-wrap:wrap;">
-      <input type="text" id="famRoomInput" placeholder="가족 코드 입력 (예: meongi-2026)" style="flex:1;min-width:150px;padding:8px 10px;border-radius:8px;border:1.5px solid #CBD5E1;background:#FFFFFF;color:#111827;font-size:13px;font-weight:600;">
+      <input type="text" id="famRoomInput" placeholder="공유 코드 입력 (예: happy-2026)" style="flex:1;min-width:150px;padding:8px 10px;border-radius:8px;border:1.5px solid #CBD5E1;background:#FFFFFF;color:#111827;font-size:13px;font-weight:600;">
       <button type="button" id="famConnectBtn" style="padding:8px 13px;border-radius:8px;border:none;background:#16A34A;color:#FFFFFF;font-size:12.5px;font-weight:800;cursor:pointer;">연결 · 동기화</button>
     </div>
   </div>
@@ -681,24 +695,24 @@
       <div class="card-head">
         <h2 class="card-title">검사 기록지 · 혈액수치 자동 분석</h2>
       </div>
-      <p class="sub-note">검진 결과지 수치를 넣으면 노령견 기준(일반 성견 참고치)으로 주의 항목을 바로 알려 드려요. 정확한 진단은 반드시 담당 수의사와 상담하세요.</p>
+      <p class="sub-note">검진 결과지 수치를 넣으면 일반 성견 참고치 기준으로 주의 항목을 바로 알려 드려요. 고양이는 참고 범위가 다를 수 있으니 수의사와 함께 확인해 주세요. 정확한 진단은 반드시 담당 수의사와 상담하세요.</p>
       <div class="ana-grid">
-        <div class="ana-row"><label>BUN (신장, mg/dL)</label><input type="number" step="0.1" id="labBun" placeholder="7 ~ 27"></div>
-        <div class="ana-row"><label>CREA (신장, mg/dL)</label><input type="number" step="0.01" id="labCrea" placeholder="0.5 ~ 1.8"></div>
-        <div class="ana-row"><label>SDMA (조기신장, µg/dL)</label><input type="number" step="0.1" id="labSdma" placeholder="0 ~ 14"></div>
-        <div class="ana-row"><label>ALT (간, U/L)</label><input type="number" step="1" id="labAlt" placeholder="10 ~ 125"></div>
-        <div class="ana-row"><label>ALP (간/담도, U/L)</label><input type="number" step="1" id="labAlp" placeholder="23 ~ 212"></div>
-        <div class="ana-row"><label>PCV/HCT (빈혈, %)</label><input type="number" step="0.1" id="labPcv" placeholder="37 ~ 55"></div>
-        <div class="ana-row"><label>ALB (알부민, g/dL)</label><input type="number" step="0.01" id="labAlb" placeholder="2.3 ~ 4.0"></div>
-        <div class="ana-row"><label>GLU (혈당, mg/dL)</label><input type="number" step="1" id="labGlu" placeholder="74 ~ 143"></div>
-        <div class="ana-row"><label>PHOS (인/신장, mg/dL)</label><input type="number" step="0.1" id="labPhos" placeholder="2.5 ~ 6.0"></div>
-        <div class="ana-row"><label>TBIL (빌리루빈/간, mg/dL)</label><input type="number" step="0.01" id="labTbil" placeholder="0.0 ~ 0.9"></div>
-        <div class="ana-row"><label>GGT (담도/간, U/L)</label><input type="number" step="1" id="labGgt" placeholder="0 ~ 11"></div>
-        <div class="ana-row"><label>TP (총단백, g/dL)</label><input type="number" step="0.1" id="labTp" placeholder="5.2 ~ 8.2"></div>
-        <div class="ana-row"><label>CHOL (콜레스테롤, mg/dL)</label><input type="number" step="1" id="labChol" placeholder="110 ~ 320"></div>
-        <div class="ana-row"><label>WBC (백혈구/염증, K/µL)</label><input type="number" step="0.1" id="labWbc" placeholder="5.5 ~ 16.9"></div>
-        <div class="ana-row"><label>PLT (혈소판, K/µL)</label><input type="number" step="1" id="labPlt" placeholder="175 ~ 500"></div>
-        <div class="ana-row"><label>K (칼륨/전해질, mmol/L)</label><input type="number" step="0.1" id="labK" placeholder="3.5 ~ 5.8"></div>
+        <div class="ana-row"><label>BUN (신장, mg/dL)</label><span class="ana-ref">정상 7 ~ 27</span><input type="number" step="0.1" id="labBun" placeholder="수치 입력"></div>
+        <div class="ana-row"><label>CREA (신장, mg/dL)</label><span class="ana-ref">정상 0.5 ~ 1.8</span><input type="number" step="0.01" id="labCrea" placeholder="수치 입력"></div>
+        <div class="ana-row"><label>SDMA (조기신장, µg/dL)</label><span class="ana-ref">정상 0 ~ 14</span><input type="number" step="0.1" id="labSdma" placeholder="수치 입력"></div>
+        <div class="ana-row"><label>ALT (간, U/L)</label><span class="ana-ref">정상 10 ~ 125</span><input type="number" step="1" id="labAlt" placeholder="수치 입력"></div>
+        <div class="ana-row"><label>ALP (간/담도, U/L)</label><span class="ana-ref">정상 23 ~ 212</span><input type="number" step="1" id="labAlp" placeholder="수치 입력"></div>
+        <div class="ana-row"><label>PCV/HCT (빈혈, %)</label><span class="ana-ref">정상 37 ~ 55</span><input type="number" step="0.1" id="labPcv" placeholder="수치 입력"></div>
+        <div class="ana-row"><label>ALB (알부민, g/dL)</label><span class="ana-ref">정상 2.3 ~ 4.0</span><input type="number" step="0.01" id="labAlb" placeholder="수치 입력"></div>
+        <div class="ana-row"><label>GLU (혈당, mg/dL)</label><span class="ana-ref">정상 74 ~ 143</span><input type="number" step="1" id="labGlu" placeholder="수치 입력"></div>
+        <div class="ana-row"><label>PHOS (인/신장, mg/dL)</label><span class="ana-ref">정상 2.5 ~ 6.0</span><input type="number" step="0.1" id="labPhos" placeholder="수치 입력"></div>
+        <div class="ana-row"><label>TBIL (빌리루빈/간, mg/dL)</label><span class="ana-ref">정상 0.0 ~ 0.9</span><input type="number" step="0.01" id="labTbil" placeholder="수치 입력"></div>
+        <div class="ana-row"><label>GGT (담도/간, U/L)</label><span class="ana-ref">정상 0 ~ 11</span><input type="number" step="1" id="labGgt" placeholder="수치 입력"></div>
+        <div class="ana-row"><label>TP (총단백, g/dL)</label><span class="ana-ref">정상 5.2 ~ 8.2</span><input type="number" step="0.1" id="labTp" placeholder="수치 입력"></div>
+        <div class="ana-row"><label>CHOL (콜레스테롤, mg/dL)</label><span class="ana-ref">정상 110 ~ 320</span><input type="number" step="1" id="labChol" placeholder="수치 입력"></div>
+        <div class="ana-row"><label>WBC (백혈구/염증, K/µL)</label><span class="ana-ref">정상 5.5 ~ 16.9</span><input type="number" step="0.1" id="labWbc" placeholder="수치 입력"></div>
+        <div class="ana-row"><label>PLT (혈소판, K/µL)</label><span class="ana-ref">정상 175 ~ 500</span><input type="number" step="1" id="labPlt" placeholder="수치 입력"></div>
+        <div class="ana-row"><label>K (칼륨/전해질, mmol/L)</label><span class="ana-ref">정상 3.5 ~ 5.8</span><input type="number" step="0.1" id="labK" placeholder="수치 입력"></div>
       </div>
       <button type="button" class="btn-primary" id="runLabAnaBtn" style="margin-top:10px;">수치 분석 & 주의사항 보기</button>
       <label class="link-btn ai" style="display:flex;align-items:center;justify-content:center;cursor:pointer;white-space:nowrap;font-size:13.5px;">
@@ -725,7 +739,7 @@
         <h2 class="card-title">병원비 · 약값 가계부</h2>
         <button type="button" class="btn-ghost" id="openAddCostBtnVet">+ 비용만 추가</button>
       </div>
-      <div class="summary-grid" id="costStatsVet"></div>
+      <div class="summary-grid" id="costStatsVet" style="grid-template-columns:repeat(2,1fr);"></div>
       <div style="display:flex;gap:8px;margin:0 0 8px;">
         <label class="link-btn ai" style="margin:0;flex:1;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;">
           <span>🧾 영수증 자동 인식</span>
@@ -745,27 +759,19 @@
         <h2 class="card-title" id="sumTitle">최근 7일 요약 리포트</h2>
       </div>
       <div class="summary-grid" id="summaryStats"></div>
-      <p class="sub-note">병원 진료 보실 때 화면을 그대로 보여주시거나, 아래 버튼으로 텍스트를 복사해 병원 톡톡·가족에게 바로 보내세요.</p>
+      <p class="sub-note">병원 진료 보실 때 화면을 그대로 보여주시거나, 아래 버튼으로 텍스트를 복사해 병원 톡톡·가족·지인에게 바로 보내세요.</p>
       <pre id="reportPreview" style="white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font-family:inherit;font-size:13.5px;line-height:1.5;color:var(--text);user-select:text;-webkit-user-select:text;margin:0 0 10px;"></pre>
-      <p class="sub-note" style="margin:0;">위 요약 상자를 길게 눌러 전체 선택 → 복사해서 병원 톡톡이나 가족에게 그대로 보내세요!</p>
+      <p class="sub-note" style="margin:0;">위 요약 상자를 길게 눌러 전체 선택 → 복사해서 병원 톡톡이나 가족·지인에게 그대로 보내세요!</p>
     </div>
 
 
     <div class="card">
       <div class="card-head">
         <h2 class="card-title">병원비 · 약값 가계부</h2>
-        <button type="button" class="btn-ghost" id="openAddCostBtn">+ 비용만 추가</button>
       </div>
-      <div class="summary-grid" id="costStats"></div>
-      <div style="display:flex;gap:8px;margin:0 0 8px;">
-        <label class="link-btn ai" style="margin:0;flex:1;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;">
-          <span>🧾 영수증 자동 인식</span>
-          <input type="file" id="receiptOcrFileInput" accept="image/*,application/pdf" style="display:none;">
-        </label>
-        <button type="button" class="link-btn" id="openPaySmsBtn" style="margin:0;flex:1;border:none;cursor:pointer;font-size:13px;">📋 결제 문자 붙여넣기</button>
-      </div>
-      <div id="receiptOcrStatus" class="sub-note" style="margin:0 0 8px;min-height:14px;font-weight:700;color:var(--sage-dark);"></div>
-      <div id="costList"></div>
+      <p class="sub-note" style="margin-bottom:8px;">월별 합계와 전체 누적만 요약해 보여 드려요. 세부 내역 · 추가 · 영수증은 병원·진료 탭에서 관리할 수 있어요.</p>
+      <div class="summary-grid" id="costStats" style="grid-template-columns:repeat(2,1fr);"></div>
+      <div id="costSummary"></div>
     </div>
     <div class="card">
       <div class="card-head">
@@ -1028,6 +1034,19 @@
   </div>
 </div>
 
+<!-- TOGETHER CARE INVITE LINK MODAL -->
+<div class="backdrop" id="famInviteModal">
+  <div class="sheet">
+    <h3>초대 링크 공유</h3>
+    <p class="sub-note" style="margin-bottom:8px;">아래 링크를 복사해 함께 돌보는 가족·지인에게 보내세요. 링크를 연 사람은 같은 돌봄 기록을 함께 보고 관리할 수 있어요.</p>
+    <input type="text" class="input" id="famInviteLink" readonly style="font-size:13px;font-weight:600;">
+    <div class="sheet-actions">
+      <button type="button" class="btn-ghost" data-close="famInviteModal" style="flex:1;min-height:46px;">닫기</button>
+      <button type="button" class="btn-primary" id="famInviteCopyBtn" style="flex:1;min-height:46px;">링크 복사</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1064,7 +1083,7 @@
   }
   function lsSet(k, v) {
     try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
-    if (k && k.startsWith('dog_') && typeof window._scheduleFamPush === 'function') {
+    if (k && k.startsWith('dog_') && !window._famApplyingRemote && typeof window._scheduleFamPush === 'function') {
       window._scheduleFamPush();
     }
   }
@@ -2354,7 +2373,7 @@
         </div>
         <div style="font-size:12.5px;color:var(--muted);margin-top:6px;">검사 수치 ${items.length}개를 종합해 설명을 작성 중이에요...</div>
       </div>` +
-      `<div style="font-size:12px;color:var(--muted);margin-top:6px;">※ 참고 범위는 일반 성견 기준이며, 병원 검사 장비에 따라 다를 수 있습니다. 자동 인식된 수치는 반드시 원본 검사지와 대조해 주세요.</div>`;
+      `<div style="font-size:12px;color:var(--muted);margin-top:6px;">※ 참고 범위는 일반 성견 기준이며, 고양이는 참고 범위가 다를 수 있습니다. 병원 검사 장비에 따라 다를 수 있습니다. 자동 인식된 수치는 반드시 원본 검사지와 대조해 주세요.</div>`;
     fetchLabVetAiAdvice(summaryParts, reqId);
     return items.length;
   }
@@ -3149,10 +3168,10 @@
   function allCostRows() {
     const vlRows = getVetLogs().filter(v => Number(v.cost) > 0).map(v => ({
       id: v.id, src: 'vl', pet: v.pet, date: v.date,
-      kind: v.costKind || '진료비', amount: Number(v.cost),
+      kind: v.costKind || '진료비', amount: Number.isFinite(Number(v.cost)) ? Number(v.cost) : 0,
       memo: `${v.clinic || '병원'} · ${v.note || ''}`.trim()
     }));
-    const cRows = getCosts().map(c => ({ ...c, src: 'c' }));
+    const cRows = getCosts().map(c => ({ ...c, amount: Number.isFinite(Number(c.amount)) ? Number(c.amount) : 0, src: 'c' }));
     return [...vlRows, ...cRows].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   }
 
@@ -3180,18 +3199,39 @@
     const receipts = await loadReceiptRecords();
     const usedReceiptIds = new Set();
     const all = allCostRows();
-    const ym = todayStr().slice(0, 7);
-    const yr = todayStr().slice(0, 4);
-    const petMonth = all.filter(r => r.pet === activePet && (r.date || '').startsWith(ym)).reduce((s, r) => s + r.amount, 0);
-    const petYear  = all.filter(r => r.pet === activePet && (r.date || '').startsWith(yr)).reduce((s, r) => s + r.amount, 0);
-    const allMonth = all.filter(r => (r.date || '').startsWith(ym)).reduce((s, r) => s + r.amount, 0);
+    const today = todayStr();
+    const ym = today.slice(0, 7);
+    const yr = today.slice(0, 4);
+    const monthNum = Number(today.slice(5, 7)) || (new Date().getMonth() + 1);
+    const pets = getPets();
+    const petObj = pets.find(p => p.id === activePet) || pets[0] || { name: '우리 아이' };
+    const petName = petObj.name || '우리 아이';
+    const petKey = petObj.id || activePet;
+    const matchesPet = (r) => !!r && (r.pet === activePet || r.pet === petKey || (petName && r.pet === petName));
+    const amtOf = (r) => { const n = Number(r && r.amount); return Number.isFinite(n) ? n : 0; };
+    const dateOf = (r) => String((r && r.date) || '');
 
-    const statsHtml = `
-      <div class="stat-tile"><div class="stat-val" style="font-size:15px;">${fmtWon(petMonth)}</div><div class="stat-lbl">이번 달 (현재 아이)</div></div>
-      <div class="stat-tile"><div class="stat-val" style="font-size:15px;">${fmtWon(petYear)}</div><div class="stat-lbl">올해 누적 (현재 아이)</div></div>
-      <div class="stat-tile"><div class="stat-val" style="font-size:15px;color:var(--amber);">${fmtWon(allMonth)}</div><div class="stat-lbl">이번 달 (전체 합계)</div></div>
-    `;
-    const petRows = all.filter(r => r.pet === activePet);
+    const petRows = all.filter(matchesPet);
+    const petMonth = petRows.filter(r => dateOf(r).startsWith(ym)).reduce((s, r) => s + amtOf(r), 0);
+    const petYear  = petRows.filter(r => dateOf(r).startsWith(yr)).reduce((s, r) => s + amtOf(r), 0);
+    const petAll   = petRows.reduce((s, r) => s + amtOf(r), 0);
+    const allAll   = all.reduce((s, r) => s + amtOf(r), 0);
+
+    const statTile = (val, label, accent) => `<div class="stat-tile"><div class="stat-val" style="font-size:15px;${accent ? 'color:var(--amber);' : ''}">${fmtWon(val)}</div><div class="stat-lbl">${label}</div></div>`;
+    const vetStatsHtml = [
+      statTile(petMonth, `${petName} 이번 달 (${monthNum}월)`),
+      statTile(petYear, `${petName} 올해 (${yr}년)`),
+      statTile(petAll, `${petName} 전체 누적`),
+      statTile(allAll, '전체 아이 누적', true)
+    ].join('');
+    const summaryStatsHtml = [
+      statTile(petMonth, `${petName} 이번 달 (${monthNum}월)`),
+      statTile(petYear, `${petName} 올해 (${yr}년)`),
+      statTile(petAll, `${petName} 전체 누적`),
+      statTile(allAll, '전체(모든 아이) 누적', true)
+    ].join('');
+
+    // --- 병원·진료 탭: 개별 내역 리스트 ---
     const listed = petRows.slice(0, 15).map(r => ({ r, rec: findReceiptForCost(r, receipts, usedReceiptIds) }));
     const listHtml = !listed.length
       ? '<div class="empty">아직 기록된 병원비·약값이 없어요.</div>'
@@ -3211,36 +3251,74 @@
         </div>
       `).join('');
 
-    [['costStats', 'costList'], ['costStatsVet', 'costListVet']].forEach(([sId, lId]) => {
-      const sEl = document.getElementById(sId);
-      const lEl = document.getElementById(lId);
-      if (sEl) sEl.innerHTML = statsHtml;
-      if (lEl) {
-        lEl.innerHTML = listHtml;
-        lEl.querySelectorAll('[data-del-cost]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const prev = getCosts();
-            const rid = btn.dataset.receiptId;
-            const recToRemove = rid ? receipts.find(x => x.id === rid) : null;
-            lsSet('dog_costs', prev.filter(x => x.id !== btn.dataset.delCost));
-            if (recToRemove) idbDel(recToRemove.id);
-            renderCosts();
-            toast('비용 기록을 지웠어요', () => {
-              lsSet('dog_costs', prev);
-              if (recToRemove) idbPut(recToRemove).catch(() => {});
-              renderCosts();
-              toast('비용 기록을 복구했어요');
-            });
-          });
-        });
-        lEl.querySelectorAll('[data-view-receipt]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const rec = receipts.find(x => x.id === btn.dataset.viewReceipt);
-            if (rec) openLightbox(rec);
-          });
-        });
-      }
+    // --- 수첩 요약 탭: 연도별 · 월별 합계만 ---
+    const yearMap = new Map();
+    petRows.forEach(r => {
+      const d = dateOf(r);
+      const hasY = /^\d{4}/.test(d);
+      const yKey = hasY ? d.slice(0, 4) : 'unknown';
+      const mKey = /^\d{4}-\d{2}/.test(d) ? d.slice(5, 7) : 'unknown';
+      if (!yearMap.has(yKey)) yearMap.set(yKey, { total: 0, count: 0, months: new Map() });
+      const yObj = yearMap.get(yKey);
+      yObj.total += amtOf(r); yObj.count += 1;
+      const mObj = yObj.months.get(mKey) || { total: 0, count: 0 };
+      mObj.total += amtOf(r); mObj.count += 1;
+      yObj.months.set(mKey, mObj);
     });
+    const yearKeys = [...yearMap.keys()].filter(k => k !== 'unknown').sort().reverse();
+    if (yearMap.has('unknown')) yearKeys.push('unknown');
+    const summaryHtml = !petRows.length
+      ? '<div class="empty">등록된 비용 내역이 없어요.</div>'
+      : `<div class="cost-monthly">
+          ${yearKeys.map(yKey => {
+            const yObj = yearMap.get(yKey);
+            const yLabel = yKey === 'unknown' ? '날짜 미지정' : `${yKey}년`;
+            const mKeys = [...yObj.months.keys()].filter(k => k !== 'unknown').sort().reverse();
+            if (yObj.months.has('unknown')) mKeys.push('unknown');
+            return `<div class="cost-year-group">
+              <div class="cost-year-head"><span>${yLabel} · 소계 ${fmtWon(yObj.total)} (${yObj.count}건)</span></div>
+              ${mKeys.map(mKey => {
+                const mObj = yObj.months.get(mKey);
+                const mLabel = mKey === 'unknown' ? '날짜 미지정' : `${mKey}월`;
+                return `<div class="cost-sum-row"><span class="cost-sum-month">${mLabel}</span><span class="cost-sum-amt">${fmtWon(mObj.total)} <span class="cost-sum-cnt">(${mObj.count}건)</span></span></div>`;
+              }).join('')}
+            </div>`;
+          }).join('')}
+          <div class="cost-sum-row total"><span>전체 합계</span><span class="cost-sum-amt">${fmtWon(petAll)} <span class="cost-sum-cnt">(${petRows.length}건)</span></span></div>
+        </div>`;
+
+    const sEl = document.getElementById('costStats');
+    if (sEl) sEl.innerHTML = summaryStatsHtml;
+    const sumEl = document.getElementById('costSummary');
+    if (sumEl) sumEl.innerHTML = summaryHtml;
+    const svEl = document.getElementById('costStatsVet');
+    if (svEl) svEl.innerHTML = vetStatsHtml;
+    const lEl = document.getElementById('costListVet');
+    if (lEl) {
+      lEl.innerHTML = listHtml;
+      lEl.querySelectorAll('[data-del-cost]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const prev = getCosts();
+          const rid = btn.dataset.receiptId;
+          const recToRemove = rid ? receipts.find(x => x.id === rid) : null;
+          lsSet('dog_costs', prev.filter(x => x.id !== btn.dataset.delCost));
+          if (recToRemove) idbDel(recToRemove.id);
+          renderCosts();
+          toast('비용 기록을 지웠어요', () => {
+            lsSet('dog_costs', prev);
+            if (recToRemove) idbPut(recToRemove).catch(() => {});
+            renderCosts();
+            toast('비용 기록을 복구했어요');
+          });
+        });
+      });
+      lEl.querySelectorAll('[data-view-receipt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rec = receipts.find(x => x.id === btn.dataset.viewReceipt);
+          if (rec) openLightbox(rec);
+        });
+      });
+    }
   }
 
   // Mirror receipt OCR & payment SMS handlers for both Summary & Vet tabs
@@ -3316,7 +3394,8 @@
     ['receiptOcrStatus', 'receiptOcrStatusVet'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = ''; });
   }
   document.getElementById('cDate').value = todayStr();
-  document.getElementById('openAddCostBtn').addEventListener('click', () => { clearReceiptOcrStatus(); openModal('costModal'); });
+  const openAddCostBtn = document.getElementById('openAddCostBtn');
+  if (openAddCostBtn) openAddCostBtn.addEventListener('click', () => { clearReceiptOcrStatus(); openModal('costModal'); });
   document.getElementById('saveCostBtn').addEventListener('click', () => {
     const amount = Number(document.getElementById('cAmount').value);
     if (!amount || amount <= 0) return toast('금액을 입력해 주세요');
@@ -3401,11 +3480,37 @@
 
   renderAll();
 
-  // === FAMILY SHARED ACCOUNT SYNC (Cloudflare KV) ===
+  // === TOGETHER CARE SHARED SYNC (Cloudflare KV) — real-time auto sync ===
   const FAM_PROXY = 'https://wod-pet-ai-proxy.sungiepoo.workers.dev/';
   const FAM_KEY = 'pet_family_room_code';
-  let famPushTimer = null;
+  const FAM_POLL_MS = 12000;
+  const FAM_PUSH_DEBOUNCE_MS = 1200;
+  const FAM_SESSION_PREFIX = 'fam_base_v1:';
 
+  let famPushTimer = null;
+  let famPollTimer = null;
+  let famSyncBusy = false;
+  let famSyncAgain = false;
+  let famLastAttemptAt = 0;
+  let famBaseRoom = '';
+  let famBaseData = null;       // last common snapshot { key: rawString } used as the 3-way merge base
+  let famLastSyncAt = null;
+  let famOnline = (typeof navigator === 'undefined' || navigator.onLine !== false);
+  let famStatusMode = 'ok';     // 'ok' | 'syncing' | 'pending' | 'offline'
+  let famBannerRoom = null;     // room currently rendered in the banner buttons
+
+  function famGetRoom() {
+    try { return (localStorage.getItem(FAM_KEY) || '').trim(); } catch { return ''; }
+  }
+  function famCloneData(data) {
+    const out = {};
+    Object.keys(data || {}).forEach(k => { if (typeof data[k] === 'string') out[k] = data[k]; });
+    return out;
+  }
+  function famSignature(data) {
+    const d = data || {};
+    return JSON.stringify(Object.keys(d).sort().map(k => [k, d[k]]));
+  }
   function famCollectLocal() {
     const out = {};
     for (let i = 0; i < localStorage.length; i++) {
@@ -3417,47 +3522,121 @@
     }
     return out;
   }
-  function famApplyRemote(data) {
-    if (!data || typeof data !== 'object') return 0;
-    let cnt = 0;
-    Object.entries(data).forEach(([k, v]) => {
-      if (k.startsWith('dog_') && typeof v === 'string') {
-        try { localStorage.setItem(k, v); cnt++; } catch {}
+  function famApplySnapshot(data, prevBase) {
+    window._famApplyingRemote = true;
+    let changed = 0;
+    try {
+      if (prevBase) {
+        Object.keys(prevBase).forEach(k => {
+          if (k.startsWith('dog_') && !(k in data)) {
+            try { localStorage.removeItem(k); changed++; } catch {}
+          }
+        });
       }
-    });
-    return cnt;
+      Object.entries(data).forEach(([k, v]) => {
+        if (!k.startsWith('dog_') || typeof v !== 'string' || v.length >= 400000) return;
+        try {
+          if (localStorage.getItem(k) !== v) { localStorage.setItem(k, v); changed++; }
+        } catch {}
+      });
+    } finally {
+      window._famApplyingRemote = false;
+    }
+    return changed;
   }
-  function famUpdateUI() {
-    const room = (localStorage.getItem(FAM_KEY) || '').trim();
+  function famMerge3(base, local, remote) {
+    const merged = {};
+    const keys = new Set([...Object.keys(base || {}), ...Object.keys(local || {}), ...Object.keys(remote || {})]);
+    keys.forEach(k => {
+      if (!k.startsWith('dog_')) return;
+      const l = local ? local[k] : undefined;
+      const r = remote ? remote[k] : undefined;
+      const b = base ? base[k] : undefined;
+      const lc = l !== b;
+      const rc = r !== b;
+      let pick;
+      if (lc && !rc) pick = l;
+      else if (!lc && rc) pick = r;
+      else if (lc && rc) pick = (l !== undefined) ? l : r; // both changed differently: keep this device's fresh edit
+      else pick = b;
+      if (pick !== undefined) merged[k] = pick;
+    });
+    return merged;
+  }
+  function famLoadSessionBase(room) {
+    try {
+      const raw = sessionStorage.getItem(FAM_SESSION_PREFIX + room);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.data && typeof parsed.data === 'object') return famCloneData(parsed.data);
+    } catch {}
+    return null;
+  }
+  function famSaveSessionBase(room) {
+    try {
+      if (famBaseData && famBaseRoom === room) {
+        sessionStorage.setItem(FAM_SESSION_PREFIX + room, JSON.stringify({ data: famBaseData }));
+      }
+    } catch {}
+  }
+  function famFmtTime(d) {
+    try {
+      return d.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false });
+    } catch {
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+  }
+  function famRenderStatus() {
+    const st = document.getElementById('familySyncStatus');
+    const sub = document.getElementById('familySyncSub');
+    if (!st) return;
+    const room = famGetRoom();
+    if (!room) {
+      st.style.color = '#1E4A36';
+      st.textContent = '🔗 함께 돌보기 · 미연결';
+      if (sub) sub.textContent = '';
+      return;
+    }
+    st.style.color = '#14532D';
+    st.textContent = `🟢 함께 돌보기 · ${room}`;
+    if (!sub) return;
+    let txt = '실시간 자동 동기화 중';
+    let color = '#3F6B55';
+    if (!famOnline) { txt = '오프라인 · 연결되면 자동 반영'; color = '#B45309'; }
+    else if (famStatusMode === 'syncing') { txt = '동기화 중…'; }
+    else if (famStatusMode === 'pending') { txt = '변경 사항 저장 중…'; }
+    else if (famLastSyncAt) { txt = `실시간 자동 동기화 중 · 방금 동기화됨 (${famFmtTime(famLastSyncAt)})`; }
+    sub.style.color = color;
+    sub.textContent = txt;
+  }
+  function famUpdateUI(force) {
+    const room = famGetRoom();
     const st = document.getElementById('familySyncStatus');
     const btns = document.getElementById('familySyncBtns');
     if (!st || !btns) return;
+    if (!force && famBannerRoom === room && btns.dataset.room === room) { famRenderStatus(); return; }
+    famBannerRoom = room;
+    btns.dataset.room = room;
     if (room) {
-      st.style.color = '#14532D';
-      st.textContent = `🟢 가족 공동관리 · ${room}`;
       btns.innerHTML = `
         <button type="button" id="famSyncNowBtn" style="padding:5px 10px;border-radius:8px;border:1px solid #86EFAC;background:#DCFCE7;color:#166534;font-size:11.5px;font-weight:800;cursor:pointer;">🔄 동기화</button>
         <button type="button" id="famShareBtn" style="padding:5px 10px;border-radius:8px;border:none;background:#2563EB;color:#FFFFFF;font-size:11.5px;font-weight:800;cursor:pointer;">초대 링크</button>
         <button type="button" id="famLeaveBtn" style="padding:5px 9px;border-radius:8px;border:1px solid #FCA5A5;background:#FEF2F2;color:#B91C1C;font-size:11.5px;font-weight:800;cursor:pointer;">해제</button>
       `;
-      document.getElementById('famSyncNowBtn').onclick = () => famPullAndMerge(room, true);
-      document.getElementById('famShareBtn').onclick = async () => {
-        const link = `${location.origin}${location.pathname}?family=${encodeURIComponent(room)}`;
-        try {
-          if (navigator.share) await navigator.share({ title: '멍냥이 돌봄수첩 가족 초대', text: '이 링크로 열면 같이 돌봄 기록을 관리할 수 있어요!', url: link });
-          else { await navigator.clipboard.writeText(link); toast('가족 초대 링크를 복사했어요!'); }
-        } catch {
-          try { await navigator.clipboard.writeText(link); toast('가족 초대 링크를 복사했어요!'); } catch { prompt('아래 링크를 복사해 배우자분께 보내세요', link); }
-        }
+      document.getElementById('famSyncNowBtn').onclick = () => {
+        const r = famGetRoom();
+        if (r) famSync(r, { manual: true, reason: 'manual' });
       };
+      document.getElementById('famShareBtn').onclick = () => famShareInvite(room);
       document.getElementById('famLeaveBtn').onclick = () => {
-        localStorage.removeItem(FAM_KEY);
-        famUpdateUI();
-        toast('가족 공동관리 연결을 해제했어요');
+        clearTimeout(famPushTimer); famPushTimer = null;
+        famStopPolling();
+        try { localStorage.removeItem(FAM_KEY); } catch {}
+        famBaseRoom = ''; famBaseData = null; famLastSyncAt = null; famStatusMode = 'ok';
+        famUpdateUI(true);
+        toast('함께 돌보기 연결을 해제했어요');
       };
     } else {
-      st.style.color = '#1E4A36';
-      st.textContent = '👨‍👩‍👧 가족 공동관리 · 미연결';
       btns.innerHTML = `<button type="button" id="famToggleBtn" style="padding:5px 12px;border-radius:8px;border:none;background:#1E503B;color:#FFFFFF;font-size:12px;font-weight:800;cursor:pointer;">연결하기</button>`;
       document.getElementById('famToggleBtn').onclick = () => {
         const f = document.getElementById('familySyncForm');
@@ -3468,66 +3647,287 @@
         }
       };
     }
+    famRenderStatus();
   }
-  async function famPush(room) {
-    if (!room) return;
+  async function famCopyText(text) {
     try {
-      const r = await fetch(FAM_PROXY, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ task: 'family_save', payload: { room, data: famCollectLocal() } })
-      });
-      return r.ok;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {}
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
     } catch { return false; }
   }
-  async function famPullAndMerge(room, showMsg) {
-    if (!room || room.length < 3) return;
+  function famShowInviteModal(link) {
+    const inp = document.getElementById('famInviteLink');
+    if (inp) inp.value = link;
+    openModal('famInviteModal');
+    setTimeout(() => { if (inp) { try { inp.focus(); inp.select(); } catch {} } }, 80);
+  }
+  async function famShareInvite(room) {
+    const link = `${location.origin}${location.pathname}?family=${encodeURIComponent(room)}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: '멍냥이 돌봄수첩 함께 돌보기 초대', text: '이 링크로 열면 함께 돌봄 기록을 관리할 수 있어요!', url: link });
+        return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+    }
+    if (await famCopyText(link)) { toast('초대 링크를 복사했어요! 함께 돌보는 가족·지인에게 보내세요'); return; }
+    famShowInviteModal(link);
+  }
+  async function famPullRemote(room) {
+    const r = await fetch(FAM_PROXY, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ task: 'family_load', payload: { room } })
+    });
+    if (!r.ok) throw new Error('family_load HTTP ' + r.status);
+    const d = await r.json();
+    if (!d || !d.ok) throw new Error('family_load failed');
+    const res = d.result || {};
+    const data = (res && res.data && typeof res.data === 'object') ? res.data : {};
+    return { data: famCloneData(data), updatedAt: Number(res && res.updatedAt) || 0 };
+  }
+  async function famPushRemote(room, data) {
     try {
       const r = await fetch(FAM_PROXY, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ task: 'family_load', payload: { room } })
+        body: JSON.stringify({ task: 'family_save', payload: { room, data } })
       });
-      const d = await r.json();
-      if (d && d.ok && d.result && d.result.data && Object.keys(d.result.data).length) {
-        const cnt = famApplyRemote(d.result.data);
-        renderAll();
-        if (showMsg) toast(`가족 기록 ${cnt}개 항목을 동기화했어요!`);
-      } else {
-        await famPush(room);
-        if (showMsg) toast('현재 기록을 가족 저장소에 새로 올렸어요!');
+      if (!r.ok) return { ok: false };
+      const d = await r.json().catch(() => null);
+      if (!d || !d.ok) return { ok: false };
+      return { ok: true, updatedAt: Number(d.result && d.result.updatedAt) || 0 };
+    } catch { return { ok: false }; }
+  }
+  function famSetStatus(mode) {
+    famStatusMode = mode;
+    famRenderStatus();
+  }
+  function famOnNetworkFail(opts) {
+    famOnline = (typeof navigator === 'undefined' || navigator.onLine !== false);
+    if (famOnline) {
+      famSetStatus('pending');
+      if (opts && opts.manual) toast('동기화 중 네트워크 오류가 났어요. 잠시 후 다시 시도해 주세요');
+    } else {
+      famSetStatus('offline');
+      if (opts && opts.manual) toast('오프라인 상태예요. 연결되면 자동으로 반영돼요');
+    }
+  }
+  async function famSync(room, opts = {}) {
+    room = (room || '').trim();
+    if (!room || room.length < 3) return;
+    if (famGetRoom() !== room) return;
+    if (famSyncBusy) { famSyncAgain = true; return; }
+    if (opts.reason !== 'manual' && !famOnline) { famSetStatus('offline'); return; }
+    famSyncBusy = true;
+    famLastAttemptAt = Date.now();
+    if (famPushTimer) { clearTimeout(famPushTimer); famPushTimer = null; }
+    if (famStatusMode !== 'pending' || opts.manual) famSetStatus('syncing');
+    try {
+      if (famBaseRoom !== room) {
+        famBaseRoom = room;
+        famBaseData = famLoadSessionBase(room);
       }
-    } catch {
-      if (showMsg) toast('동기화 중 네트워크 오류가 났어요. 잠시 후 다시 눌러 주세요');
+      const remote = await famPullRemote(room);
+      if (famGetRoom() !== room) return;
+      const local = famCollectLocal();
+      const localSig = famSignature(local);
+      const remoteSig = famSignature(remote.data);
+
+      // --- First sync for this room (no merge base yet) ---
+      if (famBaseData === null) {
+        if (Object.keys(remote.data).length) {
+          const changed = famApplySnapshot(remote.data, null);
+          famBaseData = famCloneData(remote.data);
+          famSaveSessionBase(room);
+          if (changed) renderAll();
+          famLastSyncAt = new Date();
+          famSetStatus('ok');
+          if (opts.manual || opts.join) toast(`함께 돌봄 기록 ${changed}개 항목을 불러왔어요!`);
+        } else if (Object.keys(local).length) {
+          const pr = await famPushRemote(room, local);
+          if (famGetRoom() !== room) return;
+          if (!pr.ok) { famOnNetworkFail(opts); return; }
+          famBaseData = famCloneData(local);
+          famSaveSessionBase(room);
+          famLastSyncAt = new Date();
+          famSetStatus('ok');
+          if (opts.manual || opts.join) toast('현재 기록을 함께 돌봄 저장소에 새로 올렸어요!');
+        } else {
+          famBaseData = {};
+          famSaveSessionBase(room);
+          famLastSyncAt = new Date();
+          famSetStatus('ok');
+          if (opts.manual) toast('아직 공유된 기록이 없어요');
+        }
+        return;
+      }
+
+      // --- Steady state: 3-way compare local / remote / base ---
+      const base = famBaseData;
+      const baseSig = famSignature(base);
+      const localChanged = localSig !== baseSig;
+      const remoteChanged = remoteSig !== baseSig;
+
+      if (!localChanged && !remoteChanged) {
+        famLastSyncAt = new Date();
+        famSaveSessionBase(room);
+        famSetStatus('ok');
+        if (opts.manual) toast('이미 최신 상태예요!');
+        return;
+      }
+      if (localChanged && !remoteChanged) {
+        const pr = await famPushRemote(room, local);
+        if (famGetRoom() !== room) return;
+        if (!pr.ok) { famOnNetworkFail(opts); return; }
+        famBaseData = famCloneData(local);
+        famSaveSessionBase(room);
+        famLastSyncAt = new Date();
+        famSetStatus('ok');
+        if (opts.manual) toast('현재 기록을 함께 돌봄 저장소에 올렸어요!');
+        return;
+      }
+      if (!localChanged && remoteChanged) {
+        const changed = famApplySnapshot(remote.data, base);
+        famBaseData = famCloneData(remote.data);
+        famSaveSessionBase(room);
+        if (changed) renderAll();
+        famLastSyncAt = new Date();
+        famSetStatus('ok');
+        if (opts.manual) toast(changed ? `함께 돌봄 기록 ${changed}개 항목을 불러왔어요!` : '이미 최신 상태예요!');
+        return;
+      }
+      // Both sides changed: merge per key so pending local edits are never overwritten
+      const merged = famMerge3(base, local, remote.data);
+      const changed = famApplySnapshot(merged, base);
+      if (changed) renderAll();
+      famBaseData = famCloneData(remote.data); // if push fails, next sync retries the merged local state as a pending push
+      const pr = await famPushRemote(room, merged);
+      if (famGetRoom() !== room) return;
+      if (!pr.ok) { famOnNetworkFail(opts); return; }
+      famBaseData = famCloneData(merged);
+      famSaveSessionBase(room);
+      famLastSyncAt = new Date();
+      famSetStatus('ok');
+      if (opts.manual) toast('양쪽 변경을 합쳐 함께 동기화했어요!');
+    } catch (e) {
+      famOnNetworkFail(opts);
+    } finally {
+      famSyncBusy = false;
+      if (famGetRoom() === room) {
+        if (famSyncAgain) { famSyncAgain = false; famSync(room, { reason: 'followup' }); }
+        else { famStatusMode = famStatusMode === 'syncing' ? 'ok' : famStatusMode; famRenderStatus(); }
+      }
     }
   }
   window._scheduleFamPush = () => {
-    const room = (localStorage.getItem(FAM_KEY) || '').trim();
+    const room = famGetRoom();
     if (!room) return;
+    if (window._famApplyingRemote) return;
     clearTimeout(famPushTimer);
-    famPushTimer = setTimeout(() => famPush(room), 1200);
+    famPushTimer = setTimeout(() => {
+      famPushTimer = null;
+      const r = famGetRoom();
+      if (r) famSync(r, { reason: 'push' });
+    }, FAM_PUSH_DEBOUNCE_MS);
+    if (famOnline) famSetStatus('pending');
   };
+  function famStopPolling() {
+    if (famPollTimer) { clearInterval(famPollTimer); famPollTimer = null; }
+  }
+  function famStartPolling() {
+    famStopPolling();
+    if (!famGetRoom()) return;
+    famPollTimer = setInterval(() => {
+      if (document.visibilityState === 'hidden') return;
+      const room = famGetRoom();
+      if (!room) return;
+      if (!famOnline) { famSetStatus('offline'); return; }
+      famSync(room, { reason: 'poll' });
+    }, FAM_POLL_MS);
+  }
+  function famRequestSync(reason, minGapMs) {
+    const room = famGetRoom();
+    if (!room) return;
+    if (minGapMs && (Date.now() - famLastAttemptAt) < minGapMs) return;
+    famSync(room, { reason });
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      if (famGetRoom()) { famRequestSync('visible', 800); famStartPolling(); }
+    } else {
+      famStopPolling();
+    }
+  });
+  window.addEventListener('focus', () => {
+    if (document.visibilityState === 'hidden') return;
+    if (famGetRoom()) famRequestSync('focus', 2000);
+  });
+  window.addEventListener('online', () => {
+    famOnline = true;
+    famRenderStatus();
+    famRequestSync('online');
+    famStartPolling();
+  });
+  window.addEventListener('offline', () => {
+    famOnline = false;
+    famSetStatus('offline');
+  });
 
   const famConnectBtn = document.getElementById('famConnectBtn');
   if (famConnectBtn) {
     famConnectBtn.addEventListener('click', async () => {
       const code = (document.getElementById('famRoomInput').value || '').trim();
-      if (code.length < 3) { toast('가족 코드를 3자 이상 입력해 주세요'); return; }
+      if (code.length < 3) { toast('공유 코드를 3자 이상 입력해 주세요'); return; }
       localStorage.setItem(FAM_KEY, code);
+      famBaseRoom = ''; famBaseData = null; famLastSyncAt = null;
       document.getElementById('familySyncForm').style.display = 'none';
-      famUpdateUI();
-      await famPullAndMerge(code, true);
+      famUpdateUI(true);
+      await famSync(code, { manual: true, join: true, reason: 'join' });
+      famStartPolling();
+    });
+  }
+  const famInviteCopyBtn = document.getElementById('famInviteCopyBtn');
+  if (famInviteCopyBtn) {
+    famInviteCopyBtn.addEventListener('click', async () => {
+      const inp = document.getElementById('famInviteLink');
+      const val = inp ? inp.value : '';
+      if (!val) return;
+      if (await famCopyText(val)) {
+        closeModal('famInviteModal');
+        toast('초대 링크를 복사했어요! 함께 돌보는 가족·지인에게 보내세요');
+      } else if (inp) {
+        try { inp.focus(); inp.select(); } catch {}
+        toast('링크를 길게 눌러 직접 복사해 주세요');
+      }
     });
   }
   const urlFam = new URLSearchParams(location.search).get('family');
   if (urlFam && urlFam.trim().length >= 3) {
-    localStorage.setItem(FAM_KEY, urlFam.trim());
-    famUpdateUI();
-    famPullAndMerge(urlFam.trim(), true);
+    const jRoom = urlFam.trim();
+    localStorage.setItem(FAM_KEY, jRoom);
+    famBaseRoom = ''; famBaseData = null;
+    famUpdateUI(true);
+    famSync(jRoom, { join: true, reason: 'join' });
+    famStartPolling();
   } else {
-    famUpdateUI();
-    const savedFam = (localStorage.getItem(FAM_KEY) || '').trim();
-    if (savedFam) famPullAndMerge(savedFam, false);
+    famUpdateUI(true);
+    const savedFam = famGetRoom();
+    if (savedFam) { famSync(savedFam, { reason: 'load' }); famStartPolling(); }
   }
 })();
 </script>
